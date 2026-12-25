@@ -5,8 +5,8 @@
 #   ./examples/03-electronics-traffic-light/teach.sh             do it, step by step
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
-until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. no-code/do-nothing.sh || exit 1
+until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Build a traffic light"
 DN_DESC="Wire three LEDs to a Raspberry Pi Pico and run the traffic light sequence on them. Covers LEDs, resistors, output pins and testing a circuit before trusting it."
@@ -19,7 +19,7 @@ dn_steps() {
 
   explain "Is your Pico set up?" \
 "You need MicroPython on the Pico and mpremote on your computer, once per project. If you haven't done that yet, make the setup lesson and run it first:
-./no-code/no-code new pico-setup lessons/00-pico-setup \"Set up a Pico\"
+./do-nothing/do-nothing new pico-setup lessons/00-pico-setup \"Set up a Pico\"
 ./lessons/00-pico-setup/teach.sh"
 
   explain "Why each LED needs a resistor" \

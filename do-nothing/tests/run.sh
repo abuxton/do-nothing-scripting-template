@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Tests for the no-code tool. Works on copies in a temporary folder.
+# Tests for the do-nothing tool. Works on copies in a temporary folder.
 set -u
 
 TOOL="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK:?}"' EXIT
 P="$WORK/project"
-mkdir "$P" && cp -R "$TOOL" "$P/no-code"
+mkdir "$P" && cp -R "$TOOL" "$P/do-nothing"
 cd "$P" || exit 1
-NC="$P/no-code/no-code"
+TOOL_CMD="$P/do-nothing/do-nothing"
 BAD=0
 
 pass() { echo "ok    $1"; }
@@ -19,11 +19,11 @@ says() { if grep -qF -- "$2" "$WORK/out"; then pass "$1"; else flunk "$1 (wanted
 answer() { printf '%b' "$1" | "$BASH" "$2" ${3:+"$3"} ${4:+"$4"} >"$WORK/out" 2>&1; }
 
 # Every kit makes a lesson that passes the check
-for kit in $("$BASH" "$NC" kits); do
-  works "new $kit" "$NC" new "$kit" "lessons/$kit" "Bob's & <my> lesson"
+for kit in $("$BASH" "$TOOL_CMD" kits); do
+  works "new $kit" "$TOOL_CMD" new "$kit" "lessons/$kit" "Bob's & <my> lesson"
 done
-works "check passes on fresh lessons" "$NC" check
-refuses "check --strict fails while TODOs are left" "$NC" check --strict
+works "check passes on fresh lessons" "$TOOL_CMD" check
+refuses "check --strict fails while TODOs are left" "$TOOL_CMD" check --strict
 works "the development kit's own tests pass" -c 'python3 -B lessons/development/test_main.py'
 works "lessons run from any folder" -c 'cd / && "$1" --list' _ "$P/lessons/scripting/teach.sh"
 says "the title is kept as typed" "Bob's & <my> lesson"
@@ -31,7 +31,7 @@ if grep -rqF '{{' lessons; then flunk "no placeholders left"; else pass "no plac
 
 # Command lists
 printf '# Say hi\necho "it'"'"'s $HOME"\n\n  12  git status\n' > steps.txt
-works "new --from a command list" "$NC" new --from steps.txt lessons/deep/list "From a list"
+works "new --from a command list" "$TOOL_CMD" new --from steps.txt lessons/deep/list "From a list"
 works "its steps are listed" lessons/deep/list/teach.sh --list
 says "a # line names the step" "Say hi"
 answer 'r\nq\n' lessons/deep/list/teach.sh --from 2
@@ -39,17 +39,17 @@ says "quotes and variables survive" "it's $HOME"
 answer '\ns\n' lessons/deep/list/teach.sh --from 3
 says "history numbers are dropped" '$ git status'
 printf '# nothing here\n' > empty.txt
-refuses "an empty command list" "$NC" new --from empty.txt lessons/empty "Empty"
+refuses "an empty command list" "$TOOL_CMD" new --from empty.txt lessons/empty "Empty"
 
 # Refusals
-refuses "an existing folder" "$NC" new scripting lessons/scripting "Again"
-refuses "a folder outside the project" "$NC" new scripting ../outside "Out"
-refuses "a title that would run code" "$NC" new scripting lessons/bad 'Hi $(date)'
-refuses "an unknown kit" "$NC" new nonsense lessons/x "X"
+refuses "an existing folder" "$TOOL_CMD" new scripting lessons/scripting "Again"
+refuses "a folder outside the project" "$TOOL_CMD" new scripting ../outside "Out"
+refuses "a title that would run code" "$TOOL_CMD" new scripting lessons/bad 'Hi $(date)'
+refuses "an unknown kit" "$TOOL_CMD" new nonsense lessons/x "X"
 
 # The project's own kits
-mkdir -p kits/mine && cp no-code/kits/scripting/* kits/mine/
-works "a kit of your own" "$NC" new mine lessons/mine "Mine"
+mkdir -p kits/mine && cp do-nothing/kits/scripting/* kits/mine/
+works "a kit of your own" "$TOOL_CMD" new mine lessons/mine "Mine"
 
 # The engine
 mkdir -p lessons/engine && cp lessons/scripting/README.md lessons/engine/
@@ -80,27 +80,27 @@ refuses "--from past the end" "$L" --from 99
 
 # What check catches
 sed 's/exit 3/bash $LESSON\/09_gone.sh/' "$L" > "$WORK/t" && cat "$WORK/t" > "$L"
-refuses "check finds a missing script" "$NC" check
+refuses "check finds a missing script" "$TOOL_CMD" check
 says "and names it" "09_gone.sh"
 rm -r lessons/engine
 echo 'def broken(:' > lessons/development/main.py
-refuses "check finds broken Python" "$NC" check
+refuses "check finds broken Python" "$TOOL_CMD" check
 
 # Installing in another project
 O="$WORK/other"; mkdir "$O"; git -C "$O" init -q; echo keep > "$O/README.md"
 g() { git -C "$O" -c user.name=t -c user.email=t@example.com "$@"; }
-works "install" "$NC" install "$O"
-if [ "$(git -C "$O" ls-files -o --exclude-standard | grep -v '^no-code/')" = "README.md" ]; then pass "it adds only no-code/"; else flunk "it adds only no-code/"; fi
-works "the installed copy works" "$O/no-code/no-code" new pico-setup lessons/00-pico-setup "Set up"
-works "and checks" "$O/no-code/no-code" check --strict
-refuses "installing twice" "$NC" install "$O"
-refuses "--update before it's committed" "$NC" install "$O" --update
+works "install" "$TOOL_CMD" install "$O"
+if [ "$(git -C "$O" ls-files -o --exclude-standard | grep -v '^do-nothing/')" = "README.md" ]; then pass "it adds only do-nothing/"; else flunk "it adds only do-nothing/"; fi
+works "the installed copy works" "$O/do-nothing/do-nothing" new pico-setup lessons/00-pico-setup "Set up"
+works "and checks" "$O/do-nothing/do-nothing" check --strict
+refuses "installing twice" "$TOOL_CMD" install "$O"
+refuses "--update before it's committed" "$TOOL_CMD" install "$O" --update
 g add -A; g commit -qm one
-echo '# mine' >> "$O/no-code/VERSION"
-refuses "--update over uncommitted changes" "$NC" install "$O" --update
+echo '# mine' >> "$O/do-nothing/VERSION"
+refuses "--update over uncommitted changes" "$TOOL_CMD" install "$O" --update
 g commit -qam two
-works "--update" "$NC" install "$O" --update
-if cmp -s "$TOOL/VERSION" "$O/no-code/VERSION"; then pass "it brings the new version"; else flunk "it brings the new version"; fi
+works "--update" "$TOOL_CMD" install "$O" --update
+if cmp -s "$TOOL/VERSION" "$O/do-nothing/VERSION"; then pass "it brings the new version"; else flunk "it brings the new version"; fi
 
 echo
 if [ "$BAD" -eq 0 ]; then echo "All passed"; else echo "$BAD failed"; exit 1; fi

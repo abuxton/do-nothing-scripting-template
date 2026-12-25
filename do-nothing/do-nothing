@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# no-code – make, check and share do-nothing lessons.
+# do-nothing – make, check and share do-nothing lessons.
 # Compatible with macOS's built-in bash 3.2.
 set -eu
 
@@ -8,7 +8,7 @@ ROOT="$(dirname "$TOOL")"
 
 usage() {
   cat <<EOF
-Usage: ./no-code/no-code <command>
+Usage: ./do-nothing/do-nothing <command>
 
   new KIND FOLDER "Title"               Start a lesson from a starter kit.
   new --from FILE FOLDER "Title"        Start a lesson from a list of commands.
@@ -21,8 +21,8 @@ Usage: ./no-code/no-code <command>
   help                                  Show this help.
 
 Examples
-  ./no-code/no-code new electronics lessons/01-blink "Blink an LED"
-  ./no-code/no-code new --from steps.txt lessons/02-deploy "Deploy the site"
+  ./do-nothing/do-nothing new electronics lessons/01-blink "Blink an LED"
+  ./do-nothing/do-nothing new --from steps.txt lessons/02-deploy "Deploy the site"
 
 A command list is a text file with one command per line. A line starting with #
 names the step after it. Output from 'history' works too.
@@ -31,7 +31,7 @@ Your own starter kits go in kits/KIND/ at the top of the project.
 EOF
 }
 
-die() { echo "no-code: $1" >&2; exit 1; }
+die() { echo "do-nothing: $1" >&2; exit 1; }
 
 # Titles end up inside a double-quoted bash string and a Markdown heading.
 check_title() {
@@ -42,7 +42,7 @@ check_title() {
 }
 
 fill() { # file title folder steps – print a kit file with its placeholders filled in
-  NC_TITLE="$2" NC_FOLDER="$3" NC_STEPS="${4:-}" awk '
+  DN_TITLE="$2" DN_FOLDER="$3" DN_STEPS="${4:-}" awk '
     function put(line, mark, text,   at, out) {
       out = ""
       while ((at = index(line, mark)) > 0) {
@@ -51,8 +51,8 @@ fill() { # file title folder steps – print a kit file with its placeholders fi
       }
       return out line
     }
-    $0 == "  # {{STEPS}}" { print ENVIRON["NC_STEPS"]; next }
-    { print put(put($0, "{{TITLE}}", ENVIRON["NC_TITLE"]), "{{FOLDER}}", ENVIRON["NC_FOLDER"]) }
+    $0 == "  # {{STEPS}}" { print ENVIRON["DN_STEPS"]; next }
+    { print put(put($0, "{{TITLE}}", ENVIRON["DN_TITLE"]), "{{FOLDER}}", ENVIRON["DN_FOLDER"]) }
   ' "$1"
 }
 
@@ -127,13 +127,13 @@ cmd_new() {
 Made $folder/. Next:
   1. Replace each TODO in $folder/teach.sh and $folder/README.md
   2. Read it through:   ./$folder/teach.sh --dry-run
-  3. Check it:          ./no-code/no-code check
+  3. Check it:          ./do-nothing/do-nothing check
 EOF
 }
 
 lessons() { # every teach.sh in the project, relative to its root
   (cd "$ROOT" && find . \( -name .git -o -name .venv -o -name node_modules -o -name tmp \
-      -o -path ./no-code -o -path ./kits \) -prune -o -name teach.sh -type f -print) \
+      -o -path ./do-nothing -o -path ./kits \) -prune -o -name teach.sh -type f -print) \
     | sed 's|^\./||' | sort
 }
 
@@ -225,28 +225,28 @@ cmd_install() {
   dest="$(cd "$dest" && pwd)"
   [ "$dest" != "$ROOT" ] || die "that's this project; it already has the tool"
 
-  if [ -e "$dest/no-code" ]; then
-    [ "$update" -eq 1 ] || die "$dest/no-code already exists; add --update to replace it"
+  if [ -e "$dest/do-nothing" ]; then
+    [ "$update" -eq 1 ] || die "$dest/do-nothing already exists; add --update to replace it"
     # Only replace what git can bring back.
-    [ -n "$(git -C "$dest" ls-files -- no-code 2>/dev/null)" ] \
-      || die "$dest/no-code isn't committed to git, so replacing it couldn't be undone"
-    [ -z "$(git -C "$dest" status --porcelain --ignored -- no-code)" ] \
-      || die "$dest/no-code has uncommitted or ignored files; commit or move them first"
-    rm -rf "${dest:?}/no-code"
-    cp -R "$TOOL" "$dest/no-code"
-    echo "Updated no-code/ to $(cat "$TOOL/VERSION"). See what changed: git diff -- no-code"
+    [ -n "$(git -C "$dest" ls-files -- do-nothing 2>/dev/null)" ] \
+      || die "$dest/do-nothing isn't committed to git, so replacing it couldn't be undone"
+    [ -z "$(git -C "$dest" status --porcelain --ignored -- do-nothing)" ] \
+      || die "$dest/do-nothing has uncommitted or ignored files; commit or move them first"
+    rm -rf "${dest:?}/do-nothing"
+    cp -R "$TOOL" "$dest/do-nothing"
+    echo "Updated do-nothing/ to $(cat "$TOOL/VERSION"). See what changed: git diff -- do-nothing"
     return 0
   fi
 
-  cp -R "$TOOL" "$dest/no-code"
+  cp -R "$TOOL" "$dest/do-nothing"
   cat <<EOF
-Installed no-code $(cat "$TOOL/VERSION") in $dest/no-code. Nothing else was touched.
+Installed do-nothing $(cat "$TOOL/VERSION") in $dest/do-nothing. Nothing else was touched.
 
 From $dest:
-  ./no-code/no-code new scripting lessons/01-first "My first lesson"
+  ./do-nothing/do-nothing new scripting lessons/01-first "My first lesson"
 
 If you use a coding agent, add this line to that project's AGENTS.md or CLAUDE.md:
-  When writing lessons, follow no-code/AUTHORING.md.
+  When writing lessons, follow do-nothing/AUTHORING.md.
 EOF
 }
 
@@ -260,5 +260,5 @@ case "$command" in
   readme) cmd_readme "$@" ;;
   install) cmd_install "$@" ;;
   help|-h|--help) usage ;;
-  *) echo "no-code: unknown command '$command'" >&2; usage >&2; exit 2 ;;
+  *) echo "do-nothing: unknown command '$command'" >&2; usage >&2; exit 2 ;;
 esac

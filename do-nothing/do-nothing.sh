@@ -6,7 +6,7 @@
 # runs it, or whether you type it yourself. Nothing happens unless you say so.
 #
 # A lesson sources this file, defines its steps in dn_steps, then calls
-# `dn_main "$@"`. `./no-code/no-code new` writes that wrapper for you.
+# `dn_main "$@"`. `./do-nothing/do-nothing new` writes that wrapper for you.
 #
 # Step types:
 #   explain "Title" "Text"               read-only: just teaches something

@@ -5,8 +5,8 @@
 #   ./examples/02-development-traffic-light/teach.sh             do it, step by step
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
-until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. no-code/do-nothing.sh || exit 1
+until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Test a traffic light"
 DN_DESC="Write the rules of a UK traffic light as a function, test it, break it on purpose and watch the test catch it. Covers functions, dictionaries and unit tests in Python."

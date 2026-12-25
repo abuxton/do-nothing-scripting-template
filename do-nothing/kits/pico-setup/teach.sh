@@ -5,8 +5,8 @@
 #   ./{{FOLDER}}/teach.sh             do it, step by step
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
-until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. no-code/do-nothing.sh || exit 1
+until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="{{TITLE}}"
 DN_DESC="Do this once per project: install mpremote, put MicroPython on the Pico and blink its own LED. The other electronics lessons need it."

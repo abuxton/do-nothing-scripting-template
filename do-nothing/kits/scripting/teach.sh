@@ -5,8 +5,8 @@
 #   ./{{FOLDER}}/teach.sh             do it, step by step
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
-until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. no-code/do-nothing.sh || exit 1
+until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="{{TITLE}}"
 DN_DESC="TODO: one or two sentences on what this lesson covers."
