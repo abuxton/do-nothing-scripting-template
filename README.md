@@ -32,6 +32,15 @@ git clone --depth 1 https://github.com/abuxton/no-code-scripting-template /tmp/n
 
 That adds `no-code/` and touches nothing else. To update it later, clone again and run the same command with `--update`. It only replaces a copy that's committed to git.
 
+## Ask a coding agent to do it
+
+[llms.txt](llms.txt) tells an agent how to deploy the template and use it. For example:
+
+```text
+Read https://raw.githubusercontent.com/abuxton/no-code-scripting-template/main/llms.txt
+and add the no-code tool to this repository. Then make a lesson about grep.
+```
+
 ## Make lessons
 
 ```bash
