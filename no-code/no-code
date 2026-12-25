@@ -1,0 +1,264 @@
+#!/usr/bin/env bash
+# no-code – make, check and share do-nothing lessons.
+# Compatible with macOS's built-in bash 3.2.
+set -eu
+
+TOOL="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$TOOL")"
+
+usage() {
+  cat <<EOF
+Usage: ./no-code/no-code <command>
+
+  new KIND FOLDER "Title"               Start a lesson from a starter kit.
+  new --from FILE FOLDER "Title"        Start a lesson from a list of commands.
+  kits                                  List the kinds of starter kit.
+  list                                  List this project's lessons.
+  check [--strict]                      Check every lesson. Runs none of their
+                                        commands. --strict also fails on TODOs.
+  readme "Project title" [--force]      Write a starter README.md for the project.
+  install DIR [--update]                Copy this tool into another project.
+  help                                  Show this help.
+
+Examples
+  ./no-code/no-code new electronics lessons/01-blink "Blink an LED"
+  ./no-code/no-code new --from steps.txt lessons/02-deploy "Deploy the site"
+
+A command list is a text file with one command per line. A line starting with #
+names the step after it. Output from 'history' works too.
+
+Your own starter kits go in kits/KIND/ at the top of the project.
+EOF
+}
+
+die() { echo "no-code: $1" >&2; exit 1; }
+
+# Titles end up inside a double-quoted bash string and a Markdown heading.
+check_title() {
+  [ -n "$1" ] || die "the title is empty"
+  case "$1" in
+    *[\"\`\$\\]*|*$'\n'*) die "a title can't contain \" \` \$ \\ or a new line" ;;
+  esac
+}
+
+fill() { # file title folder steps – print a kit file with its placeholders filled in
+  NC_TITLE="$2" NC_FOLDER="$3" NC_STEPS="${4:-}" awk '
+    function put(line, mark, text,   at, out) {
+      out = ""
+      while ((at = index(line, mark)) > 0) {
+        out = out substr(line, 1, at - 1) text
+        line = substr(line, at + length(mark))
+      }
+      return out line
+    }
+    $0 == "  # {{STEPS}}" { print ENVIRON["NC_STEPS"]; next }
+    { print put(put($0, "{{TITLE}}", ENVIRON["NC_TITLE"]), "{{FOLDER}}", ENVIRON["NC_FOLDER"]) }
+  ' "$1"
+}
+
+kit_dir() { # kind – the project's own kits win over the built-in ones
+  local dir
+  for dir in "$ROOT/kits/$1" "$TOOL/kits/$1"; do
+    [ -f "$dir/teach.sh" ] && { echo "$dir"; return 0; }
+  done
+  return 1
+}
+
+cmd_kits() {
+  local dir
+  for dir in "$ROOT"/kits/*/ "$TOOL"/kits/*/; do
+    if [ -f "${dir}teach.sh" ]; then basename "$dir"; fi
+  done | grep -vx commands | sort -u
+}
+
+sq() { # value – wrap in single quotes for bash
+  printf "'"; printf '%s' "$1" | sed "s/'/'\\\\''/g"; printf "'"
+}
+
+steps_from() { # file – turn a command list into cmd steps
+  local line title=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    # Trim, and drop the numbers that `history` puts in front.
+    line="$(printf '%s' "$line" | tr -d '\r' \
+      | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^[0-9]+\*?[[:space:]]+//')"
+    case "$line" in
+      '') ;;
+      '#'*) title="$(printf '%s' "$line" | sed -E 's/^#+[[:space:]]*//')" ;;
+      *)
+        printf '  cmd %s \\\n%s \\\n%s\n\n' \
+          "$(sq "${title:-TODO: name this step}")" \
+          "'TODO: say why, and what you should see.'" "$(sq "$line")"
+        title="" ;;
+    esac
+  done < "$1"
+}
+
+cmd_new() {
+  local kind="" steps="" folder title kit file name
+  if [ "${1:-}" = "--from" ]; then
+    [ $# -eq 4 ] || die "usage: new --from FILE FOLDER \"Title\""
+    [ -f "$2" ] || die "no such file: $2"
+    steps="$(steps_from "$2")"
+    [ -n "$steps" ] || die "no commands found in $2"
+    kind="commands"; shift 2
+  else
+    [ $# -eq 3 ] || die "usage: new KIND FOLDER \"Title\" (kinds: $(cmd_kits | xargs))"
+    kind="$1"; shift
+  fi
+  folder="${1%/}"; title="$2"
+  check_title "$title"
+  case "$folder" in
+    ''|/*|-*|.|..|../*|*/..|*/../*|*[!A-Za-z0-9._/-]*)
+      die "the folder must be inside this project, using only letters, numbers and . _ - /" ;;
+  esac
+  case "$kind" in ''|*/*|.*) die "no starter kit called '$kind'" ;; esac
+  kit="$(kit_dir "$kind")" || die "no starter kit called '$kind' (kinds: $(cmd_kits | xargs))"
+  [ ! -e "$ROOT/$folder" ] || die "$folder already exists; nothing was changed"
+
+  mkdir -p "$ROOT/$folder"
+  for file in "$kit"/*; do
+    [ -f "$file" ] || continue
+    name="$(basename "$file")"
+    fill "$file" "$title" "$folder" "$steps" > "$ROOT/$folder/$name"
+    if [ -x "$file" ]; then chmod +x "$ROOT/$folder/$name"; fi
+  done
+
+  cat <<EOF
+Made $folder/. Next:
+  1. Replace each TODO in $folder/teach.sh and $folder/README.md
+  2. Read it through:   ./$folder/teach.sh --dry-run
+  3. Check it:          ./no-code/no-code check
+EOF
+}
+
+lessons() { # every teach.sh in the project, relative to its root
+  (cd "$ROOT" && find . \( -name .git -o -name .venv -o -name node_modules -o -name tmp \
+      -o -path ./no-code -o -path ./kits \) -prune -o -name teach.sh -type f -print) \
+    | sed 's|^\./||' | sort
+}
+
+cmd_list() {
+  local lesson out
+  lessons | while IFS= read -r lesson; do
+    out="$("$BASH" "$ROOT/$lesson" --list </dev/null 2>/dev/null)" || out=""
+    printf '%-44s %3d steps  %s\n' "./$lesson" \
+      "$(printf '%s\n' "$out" | grep -cE '^ *[0-9]+\. ' || true)" \
+      "$(printf '%s\n' "$out" | sed -n '1s/ – execution order$//p')"
+  done
+}
+
+FAILS=0; TODOS=0
+fail() { echo "  ✘ $1"; FAILS=$((FAILS + 1)); }
+
+check_lesson() { # path to teach.sh, relative to ROOT
+  local lesson="$1" folder out file todo
+  folder="$(dirname "$lesson")"
+  echo "$folder"
+  [ -x "$lesson" ] || fail "teach.sh isn't executable (chmod +x $lesson)"
+  [ -f "$folder/README.md" ] || fail "README.md is missing"
+
+  for file in "$folder"/*.sh; do
+    out="$("$BASH" -n "$file" 2>&1)" || fail "$out"
+  done
+  if command -v python3 >/dev/null 2>&1; then
+    for file in "$folder"/*.py; do
+      [ -f "$file" ] || continue
+      out="$(python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$file" 2>&1)" \
+        || fail "$file: $(printf '%s\n' "$out" | tail -n 1)"
+    done
+  fi
+
+  if ! out="$("$BASH" "$lesson" --dry-run </dev/null 2>&1)"; then
+    fail "--dry-run stopped: $(printf '%s\n' "$out" | tail -n 1)"
+    return 0
+  fi
+  # Numbered scripts are the lesson's own, so each one mentioned must exist.
+  for file in $(printf '%s\n' "$out" | grep -oE "$folder/[0-9]+_[A-Za-z0-9_-]+\.[a-z]+" | sort -u); do
+    [ -f "$file" ] || fail "a step uses $file, which doesn't exist"
+  done
+
+  todo="$(cat "$folder"/* 2>/dev/null | grep -c 'TODO:' || true)"
+  if [ "$todo" -gt 0 ]; then
+    echo "  • $todo TODO lines left to write"
+    TODOS=$((TODOS + todo))
+  fi
+}
+
+cmd_check() {
+  local strict=0 count=0 lesson
+  case "${1:-}" in '') ;; --strict) strict=1 ;; *) die "unknown option '$1'" ;; esac
+  cd "$ROOT"
+  while IFS= read -r lesson; do
+    [ -n "$lesson" ] || continue
+    count=$((count + 1))
+    check_lesson "$lesson"
+  done <<EOF
+$(lessons)
+EOF
+  echo
+  echo "Lessons: $count  Problems: $FAILS  TODOs: $TODOS"
+  [ "$FAILS" -eq 0 ] || exit 1
+  if [ "$strict" -eq 1 ] && [ "$TODOS" -gt 0 ]; then exit 1; fi
+}
+
+cmd_readme() {
+  [ $# -ge 1 ] || die "usage: readme \"Project title\" [--force]"
+  check_title "$1"
+  if [ -e "$ROOT/README.md" ] && [ "${2:-}" != "--force" ]; then
+    die "README.md already exists; add --force to replace it"
+  fi
+  fill "$TOOL/project-readme.md" "$1" "" > "$ROOT/README.md"
+  echo "Wrote README.md"
+}
+
+cmd_install() {
+  local dest="" update=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --update) update=1 ;;
+      -*) die "unknown option '$arg'" ;;
+      *) dest="$arg" ;;
+    esac
+  done
+  [ -n "$dest" ] || die "usage: install DIR [--update]"
+  [ -d "$dest" ] || die "no such folder: $dest"
+  dest="$(cd "$dest" && pwd)"
+  [ "$dest" != "$ROOT" ] || die "that's this project; it already has the tool"
+
+  if [ -e "$dest/no-code" ]; then
+    [ "$update" -eq 1 ] || die "$dest/no-code already exists; add --update to replace it"
+    # Only replace what git can bring back.
+    [ -n "$(git -C "$dest" ls-files -- no-code 2>/dev/null)" ] \
+      || die "$dest/no-code isn't committed to git, so replacing it couldn't be undone"
+    [ -z "$(git -C "$dest" status --porcelain --ignored -- no-code)" ] \
+      || die "$dest/no-code has uncommitted or ignored files; commit or move them first"
+    rm -rf "${dest:?}/no-code"
+    cp -R "$TOOL" "$dest/no-code"
+    echo "Updated no-code/ to $(cat "$TOOL/VERSION"). See what changed: git diff -- no-code"
+    return 0
+  fi
+
+  cp -R "$TOOL" "$dest/no-code"
+  cat <<EOF
+Installed no-code $(cat "$TOOL/VERSION") in $dest/no-code. Nothing else was touched.
+
+From $dest:
+  ./no-code/no-code new scripting lessons/01-first "My first lesson"
+
+If you use a coding agent, add this line to that project's AGENTS.md or CLAUDE.md:
+  When writing lessons, follow no-code/AUTHORING.md.
+EOF
+}
+
+command="${1:-help}"
+[ $# -eq 0 ] || shift
+case "$command" in
+  new) cmd_new "$@" ;;
+  kits) cmd_kits ;;
+  list) cmd_list ;;
+  check) cmd_check "$@" ;;
+  readme) cmd_readme "$@" ;;
+  install) cmd_install "$@" ;;
+  help|-h|--help) usage ;;
+  *) echo "no-code: unknown command '$command'" >&2; usage >&2; exit 2 ;;
+esac

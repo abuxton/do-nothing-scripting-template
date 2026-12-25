@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Build a traffic light
+#   ./examples/03-electronics-traffic-light/teach.sh --help      what's covered, modes, keys
+#   ./examples/03-electronics-traffic-light/teach.sh --dry-run   read the whole lesson, run nothing
+#   ./examples/03-electronics-traffic-light/teach.sh             do it, step by step
+LESSON="$(cd "$(dirname "$0")" && pwd)"
+cd "$LESSON" || exit 1
+until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. no-code/do-nothing.sh || exit 1
+
+DN_TITLE="Build a traffic light"
+DN_DESC="Wire three LEDs to a Raspberry Pi Pico and run the traffic light sequence on them. Covers LEDs, resistors, output pins and testing a circuit before trusting it."
+MPR=".venv/bin/python -m mpremote"   # from the pico-setup kit
+
+dn_steps() {
+  # ── Part 1: the theory ─────────────────────────────────────────────
+  explain "What you need" \
+"A Raspberry Pi Pico running MicroPython , a breadboard, a USB cable, red, amber and green 5 mm LEDs, three 330 ohm resistors and jumper wires."
+
+  explain "Is your Pico set up?" \
+"You need MicroPython on the Pico and mpremote on your computer, once per project. If you haven't done that yet, make the setup lesson and run it first:
+./no-code/no-code new pico-setup lessons/00-pico-setup \"Set up a Pico\"
+./lessons/00-pico-setup/teach.sh"
+
+  explain "Why each LED needs a resistor" \
+"An LED takes as much current as it can get, which can damage it and the Pico's pin. A resistor in line with it sets a limit. With 330 ohms on the Pico's 3.3 V, each LED gets only a few thousandths of an amp: plenty to see, and safe for the pin."
+
+  explain "Which way round?" \
+"An LED only works one way. The long leg faces the GPIO pin and the short leg goes to GND. A resistor works either way round."
+
+  # ── Part 2: build the circuit ──────────────────────────────────────
+  manual "Unplug the Pico" \
+"Disconnect USB before changing anything."
+
+  manual "Wire the three LEDs" \
+"GP13 (pin 17) -> 330 ohm resistor -> RED long leg
+GP14 (pin 19) -> 330 ohm resistor -> AMBER long leg
+GP15 (pin 20) -> 330 ohm resistor -> GREEN long leg
+All three short legs -> the breadboard's - rail
+The - rail -> GND (pin 18)
+Pin 18 sits between GP13 and GP14, so don't count it as a GPIO pin."
+
+  manual "Check before you power up" \
+"Trace each path with a finger: pin, resistor, long leg, short leg, - rail, GND. Is there a resistor in all three? Happy? Plug the USB cable back in."
+
+  cmd "Is the Pico there?" \
+"mpremote lists the USB serial devices it can see. Nothing listed? Try another cable: some only carry power." \
+"$MPR connect list"
+
+  # ── Part 3: code ───────────────────────────────────────────────────
+  cmd "Test the wiring first" \
+"This lights one LED at a time and prints its name. If the name and the colour don't match, two wires are swapped. Finding that now means a wiring fault can't look like a code fault later." \
+"$(show_and_run "$MPR run" 01_test_leds.py)"
+
+  cmd "Run the traffic light (Ctrl+C to stop)" \
+"Each step of the sequence says which LEDs are on and for how long. It's the same order as the development example: red, red and amber, green, amber." \
+"$(show_and_run "$MPR run" 02_traffic_light.py)"
+
+  # ── Part 4: wrap up ────────────────────────────────────────────────
+  cmd "Turn everything off" \
+"Outputs keep their last state when a program stops, so set all three LEDs LOW." \
+"$MPR exec \"from machine import Pin; [Pin(p, Pin.OUT).value(0) for p in (13, 14, 15)]; print('All off')\""
+
+  explain "If an LED doesn't light" \
+"1) It's in backwards: turn it round.  2) Its resistor isn't in the same row as its leg or its wire.  3) None of them light: the - rail isn't joined to GND (pin 18).  4) The wrong one lights: two GPIO wires are swapped."
+
+  explain "Recap" \
+"You limited current with resistors, tested the circuit before the program, and drove three outputs from one list. Try next: add a button that asks for the green light."
+}
+
+dn_main "$@"
