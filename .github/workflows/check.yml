@@ -1,0 +1,22 @@
+name: Check lessons
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]    # macOS still has bash 3.2
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every lesson
+        run: /bin/bash ./no-code/no-code check
+      - name: Test the tool
+        run: /bin/bash ./no-code/tests/run.sh

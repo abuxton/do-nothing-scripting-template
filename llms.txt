@@ -1,0 +1,60 @@
+# no-code scripting template
+
+> A template and a small bash tool for teaching scripting, development and electronics with do-nothing lessons: scripts that explain every step, show the exact command, and run nothing unless the learner chooses to. Deploy it as a new repository, or add its `no-code/` folder to an existing one.
+
+Rules for agents:
+
+- Run commands from the project's top folder, the one that contains `no-code/`.
+- Never run a lesson (`teach.sh`) or `start-here.sh` without `--dry-run`, `--list` or `--help`. They wait for a person's keypress, and their steps are for the learner.
+- To write or change a lesson, follow [no-code/AUTHORING.md](no-code/AUTHORING.md).
+- Don't edit `no-code/` in a project that uses it, because updating replaces that folder. Put your own starter kits in `kits/KIND/`.
+- Ask the person before creating a repository, pushing, or replacing a README they wrote.
+- Never say a circuit was tested on hardware. Only the person holding it can.
+- Needs `bash` 3.2 or newer and `git`. Development and electronics lessons also need `python3`.
+
+## Deploy to a new repository
+
+A person can press "Use this template" on GitHub, clone the result and run `./start-here.sh`. An agent does the same without the prompts:
+
+1. Create and clone it (remote, ask first): `gh repo create OWNER/NAME --template abuxton/no-code-scripting-template --private --clone`, then `cd NAME`
+2. Replace the template's README: `./no-code/no-code readme "Project title" --force`
+3. Make the first lesson: `./no-code/no-code new scripting lessons/01-first "Lesson title"`
+4. Clear out the template's own files: `git rm -rq examples start-here.sh`
+5. Check it: `./no-code/no-code check`
+6. Review with `git status`, then commit. Tell the person which TODOs are left.
+
+## Deploy to an existing repository
+
+Run from the top folder of that repository. This adds `no-code/` and touches nothing else:
+
+1. Fetch the template: `src="$(mktemp -d)" && git clone -q --depth 1 https://github.com/abuxton/no-code-scripting-template "$src/template"`
+2. Install it, in the same shell: `"$src/template/no-code/no-code" install .`
+3. Add this line to the project's `AGENTS.md` or `CLAUDE.md`: `When writing lessons, follow no-code/AUTHORING.md.`
+4. Commit `no-code/`. It can only be updated once it's committed.
+
+To update later, fetch the template again and add `--update` to the install command. It refuses if `no-code/` has uncommitted changes. Read `git diff -- no-code` before committing.
+
+## Use it
+
+- [no-code/no-code new KIND FOLDER "Title"](no-code/no-code): start a lesson from a kit: `scripting`, `development`, `electronics` or `pico-setup`. Writes one new folder and refuses if it exists. Example: `./no-code/no-code new electronics lessons/02-blink "Blink an LED"`
+- [no-code/no-code new --from FILE FOLDER "Title"](no-code/no-code): start a lesson from a text file with one command per line. A `# title` line names the step after it.
+- [no-code/no-code check](no-code/no-code): check every lesson for missing files, broken scripts and TODOs. Runs none of their commands. Exits 1 on a problem; `--strict` also fails on TODOs.
+- [no-code/no-code list](no-code/no-code): list the lessons and how many steps each has. Read-only.
+- [no-code/no-code kits](no-code/no-code): list the kinds of starter kit. Read-only.
+- `./lessons/NAME/teach.sh --dry-run`: print a whole lesson and run nothing. Use this to review one.
+
+The first electronics lesson in a project needs a Pico that's set up. Make that lesson with `./no-code/no-code new pico-setup lessons/00-pico-setup "Set up a Pico"` and ask the person to run it.
+
+To write a lesson: make it from a kit, replace every `TODO:` in its folder, run `check --strict`, read its `--dry-run`, add it to the README's table, then ask the person to do it from start to finish.
+
+## Reference
+
+- [no-code/AUTHORING.md](no-code/AUTHORING.md): step types, helpers, what makes a good lesson, electronics safety
+- [no-code/do-nothing.sh](no-code/do-nothing.sh): the lesson engine that every `teach.sh` loads
+
+## Optional
+
+- [Scripting example](https://github.com/abuxton/no-code-scripting-template/tree/main/examples/01-scripting-traffic-log): count things with a pipeline
+- [Development example](https://github.com/abuxton/no-code-scripting-template/tree/main/examples/02-development-traffic-light): test a traffic light
+- [Electronics example](https://github.com/abuxton/no-code-scripting-template/tree/main/examples/03-electronics-traffic-light): build a traffic light on a Pico
+- [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting): turn shell history or a terminal recording into a command list

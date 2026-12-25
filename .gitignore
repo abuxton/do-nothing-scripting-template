@@ -1,0 +1,7 @@
+# Lesson leftovers: Python tools, downloaded firmware, scratch space
+.venv/
+__pycache__/
+firmware/
+*.uf2
+tmp/
+.DS_Store

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# {{TITLE}}
+#   ./{{FOLDER}}/teach.sh --help      what's covered, modes, keys
+#   ./{{FOLDER}}/teach.sh --dry-run   read the whole lesson, run nothing
+#   ./{{FOLDER}}/teach.sh             do it, step by step
+LESSON="$(cd "$(dirname "$0")" && pwd)"
+cd "$LESSON" || exit 1
+until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. no-code/do-nothing.sh || exit 1
+
+DN_TITLE="{{TITLE}}"
+DN_DESC="TODO: one or two sentences on what this lesson covers."
+MPR=".venv/bin/python -m mpremote"   # from the pico-setup kit
+
+dn_steps() {
+  # ── Part 1: the theory ─────────────────────────────────────────────
+  explain "What you need" \
+"A Raspberry Pi Pico running MicroPython, a breadboard and a USB cable. TODO: the other parts, with values."
+
+  explain "How it works" \
+"TODO: the one electrical idea behind this circuit, in plain words."
+
+  # ── Part 2: build the circuit ──────────────────────────────────────
+  manual "Unplug the Pico" \
+"Disconnect USB before changing anything."
+
+  manual "Wire it up" \
+"TODO: one connection per line, with the GPIO name and the physical pin number, such as:
+GP15 (pin 20) -> 330 ohm resistor -> LED long leg
+LED short leg -> GND (pin 18)"
+
+  manual "Check before you power up" \
+"Trace each connection with a finger. TODO: the mistake to look for. 3.3 V must never touch GND directly. Happy? Plug the USB cable back in."
+
+  cmd "Is the Pico there?" \
+"mpremote lists the USB serial devices it can see. Nothing listed? Try another cable: some only carry power." \
+"$MPR connect list"
+
+  # ── Part 3: code ───────────────────────────────────────────────────
+  cmd "Test the wiring first" \
+"A tiny program that tests only the circuit, so a wiring fault can't look like a code fault. TODO: what you should see." \
+"$(show_and_run "$MPR run" 01_test.py)"
+
+  # ── Part 4: wrap up ────────────────────────────────────────────────
+  cmd "Turn everything off" \
+"Outputs keep their last state when a program stops. TODO: list every output pin you used." \
+"$MPR exec \"from machine import Pin; [Pin(p, Pin.OUT).value(0) for p in (15,)]; print('All off')\""
+
+  explain "If it doesn't work" \
+"TODO: 1) what you see: the likely cause and the fix.  2) and the next one."
+
+  explain "Recap" \
+"TODO: what the learner now knows, and whether to leave the circuit in place."
+}
+
+dn_main "$@"
