@@ -8,7 +8,7 @@ Wire three LEDs to a Raspberry Pi Pico and run the UK traffic light sequence.
 First time with a Pico? Make the setup lesson and run it once:
 
 ```bash
-./no-code/no-code new pico-setup lessons/00-pico-setup "Set up a Pico"
+./do-nothing/do-nothing new pico-setup lessons/00-pico-setup "Set up a Pico"
 ./lessons/00-pico-setup/teach.sh
 ```
 

@@ -5,8 +5,8 @@
 #   ./examples/01-scripting-traffic-log/teach.sh             do it, step by step
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
-until [ -f no-code/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. no-code/do-nothing.sh || exit 1
+until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Count things with a pipeline"
 DN_DESC="Turn a log file into a summary, one command at a time, then save the commands as a script. Covers grep, cut, sort, uniq, pipes, arguments and exit codes."

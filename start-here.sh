@@ -2,27 +2,27 @@
 # Start here: turn a fresh copy of the template into your own project.
 # It's a do-nothing lesson itself, so nothing changes unless you press [r].
 cd "$(dirname "$0")" || exit 1
-. no-code/do-nothing.sh || exit 1
+. do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Start here – make this template yours"
 DN_DESC="Name your project, make a first lesson from a starter kit, check it, and clear out what you don't need. It's also a short tour of how these lessons work."
 DN_DONE="✔ Your project is ready."
-KINDS="$(./no-code/no-code kits | xargs)"
+KINDS="$(./do-nothing/do-nothing kits | xargs)"
 
 dn_steps() {
   explain "How this works" \
-"This is a do-nothing script. Each step explains itself and shows its exact command. Press r to run the command, m to type it yourself, or s to skip it. Your lessons will work the same way."
+"This is a do-nothing script: on its own, it does nothing. Each step explains itself and shows its exact command, and you decide what happens. Press r to run the command, m to type it yourself, or s to skip it. Your lessons will work the same way."
 
   cmd "See the examples" \
 "There are three worked examples: scripting, development and electronics. Read any of them without running it by adding --dry-run." \
-"./no-code/no-code list"
+"./do-nothing/do-nothing list"
 
   ask PROJECT "Name your project" \
 "A short title for the top of the README. Leave out double quotes, dollar signs, backticks and backslashes." "My lessons"
 
   cmd "Write your README" \
 "This replaces the template's README.md with a short one about your project. Git still has the old one." \
-"./no-code/no-code readme $(dn_q "$PROJECT") --force"
+"./do-nothing/do-nothing readme $(dn_q "$PROJECT") --force"
 
   ask KIND "Pick a starter kit" \
 "The kinds are: $KINDS. For electronics, choose pico-setup first if your project has no Pico set up yet." "scripting"
@@ -32,7 +32,7 @@ dn_steps() {
 
   cmd "Make the lesson" \
 "This copies the starter kit into lessons/01-first/, with your title filled in." \
-"./no-code/no-code new $(dn_q "$KIND") lessons/01-first $(dn_q "$TOPIC")"
+"./do-nothing/do-nothing new $(dn_q "$KIND") lessons/01-first $(dn_q "$TOPIC")"
 
   cmd "Read it through" \
 "The steps are there already. The TODOs are the parts only you can write." \
@@ -40,7 +40,7 @@ dn_steps() {
 
   cmd "Check it" \
 "This looks for missing files and broken scripts in every lesson, and counts your TODOs. It never runs a lesson's commands. GitHub runs it too, each time you push." \
-"./no-code/no-code check"
+"./do-nothing/do-nothing check"
 
   cmd "Remove the examples (optional)" \
 "Skip this to keep them for reference. They're always in the template's own repository too." \
@@ -48,7 +48,7 @@ dn_steps() {
 
   cmd "Save it in git" \
 "This also removes start-here.sh, because its job is done. git status shows you exactly what's going in." \
-"git rm -q start-here.sh && git add -A README.md lessons && git status --short && git commit -m 'Start the project from the no-code template'"
+"git rm -q start-here.sh && git add -A README.md lessons && git status --short && git commit -m 'Start the project from the do-nothing template'"
 
   explain "What next" \
 "Open lessons/01-first/teach.sh and replace the TODOs, or ask a coding agent to: AGENTS.md points it at the authoring guide. Then run the lesson yourself, start to finish."

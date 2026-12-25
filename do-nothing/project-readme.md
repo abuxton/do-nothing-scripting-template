@@ -10,7 +10,7 @@ TODO: who these lessons are for, and what they'll be able to do afterwards.
 
 ## How to follow along
 
-Each lesson's folder has a `README.md`, the lesson's code and a `teach.sh`. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
+Each lesson's folder has a `README.md`, the lesson's code and a `teach.sh`. The lesson is a [do-nothing script](https://blog.danslimmon.com/2019/07/15/do-nothing-scripting-the-key-to-gradual-automation/): every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
 
 ```bash
 ./lessons/01-first/teach.sh --help       # what the lesson covers, modes, keys
@@ -23,8 +23,8 @@ Each lesson's folder has a `README.md`, the lesson's code and a `teach.sh`. The 
 ## Adding a lesson
 
 ```bash
-./no-code/no-code new scripting lessons/02-next "The next lesson"
-./no-code/no-code check
+./do-nothing/do-nothing new scripting lessons/02-next "The next lesson"
+./do-nothing/do-nothing check
 ```
 
-`./no-code/no-code help` lists everything else. [The authoring guide](no-code/AUTHORING.md) covers how to write a good one.
+`./do-nothing/do-nothing help` lists everything else. [The authoring guide](do-nothing/AUTHORING.md) covers how to write a good one.

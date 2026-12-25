@@ -17,6 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check every lesson
-        run: /bin/bash ./no-code/no-code check
+        run: /bin/bash ./do-nothing/do-nothing check
       - name: Test the tool
-        run: /bin/bash ./no-code/tests/run.sh
+        run: /bin/bash ./do-nothing/tests/run.sh

@@ -1,8 +1,10 @@
-# no-code scripting template
+# do-nothing scripting template
 
-A template for teaching scripting, development and electronics without asking anyone to write code first.
+A template for teaching scripting, development and electronics with lessons that do nothing until the learner says so.
 
 Each lesson is a [do-nothing script](https://blog.danslimmon.com/2019/07/15/do-nothing-scripting-the-key-to-gradual-automation/): it explains every step, shows the exact command, and **runs nothing unless the learner chooses to**. They can run a step, type it themselves or skip it.
+
+The script does nothing on its own, and that's the point. Learners see the whole procedure and the real code before any of it runs. Once a step makes sense, it can be automated, one step at a time.
 
 ```text
 ━━ Step 3: Count one colour [command]
@@ -23,30 +25,30 @@ It needs only bash, including the old version that comes with macOS. Python 3 is
 
 ## Add it to a project you already have
 
-The whole tool is the `no-code/` folder. From your project:
+The whole tool is the `do-nothing/` folder. From your project:
 
 ```bash
-git clone --depth 1 https://github.com/abuxton/no-code-scripting-template /tmp/no-code-template
-/tmp/no-code-template/no-code/no-code install .
+git clone --depth 1 https://github.com/abuxton/do-nothing-scripting-template /tmp/do-nothing-template
+/tmp/do-nothing-template/do-nothing/do-nothing install .
 ```
 
-That adds `no-code/` and touches nothing else. To update it later, clone again and run the same command with `--update`. It only replaces a copy that's committed to git.
+That adds `do-nothing/` and touches nothing else. To update it later, clone again and run the same command with `--update`. It only replaces a copy that's committed to git.
 
 ## Ask a coding agent to do it
 
 [llms.txt](llms.txt) tells an agent how to deploy the template and use it. For example:
 
 ```text
-Read https://raw.githubusercontent.com/abuxton/no-code-scripting-template/main/llms.txt
-and add the no-code tool to this repository. Then make a lesson about grep.
+Read https://raw.githubusercontent.com/abuxton/do-nothing-scripting-template/main/llms.txt
+and add the do-nothing tool to this repository. Then make a lesson about grep.
 ```
 
 ## Make lessons
 
 ```bash
-./no-code/no-code new electronics lessons/02-blink "Blink an LED"     # from a starter kit
-./no-code/no-code new --from steps.txt lessons/03-deploy "Deploy it"  # from a list of commands
-./no-code/no-code check                                               # find what's missing or broken
+./do-nothing/do-nothing new electronics lessons/02-blink "Blink an LED"     # from a starter kit
+./do-nothing/do-nothing new --from steps.txt lessons/03-deploy "Deploy it"  # from a list of commands
+./do-nothing/do-nothing check                                               # find what's missing or broken
 ```
 
 | Kit | What you get |
@@ -56,7 +58,7 @@ and add the no-code tool to this repository. Then make a lesson about grep.
 | `electronics` | A Raspberry Pi Pico circuit: theory, wiring, test, turn off |
 | `pico-setup` | A finished lesson that gets a Pico ready. Do it once per project |
 
-You can add your own kits. [The authoring guide](no-code/AUTHORING.md) covers that and how to write a good lesson, for people and coding agents.
+You can add your own kits. [The authoring guide](do-nothing/AUTHORING.md) covers that and how to write a good lesson, for people and coding agents.
 
 ## Examples
 

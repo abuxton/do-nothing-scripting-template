@@ -1,13 +1,15 @@
-# Writing a no-code lesson
+# Writing a do-nothing lesson
 
 For people and coding agents. A lesson teaches a procedure by walking the learner through it. It explains every step, shows the exact command, and runs nothing unless the learner chooses to.
 
+"Do-nothing" describes the script, not the learner. The learner does the work: they read, wire, type and run real code, and the script keeps the steps in order. A lesson can also grow. Write a step as `manual` first, then turn it into a `cmd` once you know the command that does it.
+
 ## Make one
 
-1. Start from a kit: `./no-code/no-code new KIND lessons/NN-name "Title"`. `./no-code/no-code kits` lists the kinds.
-2. Already know the commands? Put them in a text file, one per line, with a `# title` line above each. Then run `./no-code/no-code new --from steps.txt lessons/NN-name "Title"`. To get that list from shell history or an asciinema recording, use the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting).
+1. Start from a kit: `./do-nothing/do-nothing new KIND lessons/NN-name "Title"`. `./do-nothing/do-nothing kits` lists the kinds.
+2. Already know the commands? Put them in a text file, one per line, with a `# title` line above each. Then run `./do-nothing/do-nothing new --from steps.txt lessons/NN-name "Title"`. To get that list from shell history or an asciinema recording, use the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting).
 3. Replace every `TODO:` in `teach.sh`, the code and `README.md`.
-4. Run `./no-code/no-code check`, then read it as the learner will: `./lessons/NN-name/teach.sh --dry-run`.
+4. Run `./do-nothing/do-nothing check`, then read it as the learner will: `./lessons/NN-name/teach.sh --dry-run`.
 5. Do the whole lesson yourself, start to finish.
 6. Add it to the table in the project's `README.md`.
 
@@ -59,4 +61,4 @@ Text is in double quotes, so write `\"`, `\$` and `` \` `` for those characters.
 
 ## Your own starter kits
 
-Put a folder in `kits/KIND/` at the top of the project, with at least a `teach.sh`. `{{TITLE}}` and `{{FOLDER}}` are filled in for each new lesson. A kit with the same name as a built-in one replaces it. Don't edit `no-code/` itself, because updating the tool replaces that folder.
+Put a folder in `kits/KIND/` at the top of the project, with at least a `teach.sh`. `{{TITLE}}` and `{{FOLDER}}` are filled in for each new lesson. A kit with the same name as a built-in one replaces it. Don't edit `do-nothing/` itself, because updating the tool replaces that folder.
