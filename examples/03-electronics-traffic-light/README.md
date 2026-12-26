@@ -39,6 +39,10 @@ GP15 (pin 20) ──► 330 Ω ──► green LED long leg
 all three short legs ──► GND (pin 18)
 ```
 
+![Wiring diagram: the Pico, three LEDs with resistors and the ground rail](wiring.svg)
+
+**See it before you build it:** [`diagram.json`](diagram.json) is the same circuit for [Wokwi](https://wokwi.com), a simulator in your browser. Start a [new Pico project](https://wokwi.com/projects/new/micropython-pi-pico), then replace its `diagram.json` with this one and its `main.py` with [`01_test_leds.py`](01_test_leds.py).
+
 ## Scripts
 
 | Script | What it does | New idea |

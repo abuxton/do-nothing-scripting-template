@@ -1,0 +1,22 @@
+# {{TITLE}} - the wiring, drawn by WireViz. Redraw wiring.svg after each change:
+#   .venv/bin/wireviz -f s {{FOLDER}}/wiring.yaml
+# TODO: make this match the wiring in teach.sh
+connectors:
+  Pico:
+    type: Raspberry Pi Pico
+    pins: [20, 18]                 # physical pin numbers
+    pinlabels: [GP15, GND]
+  LED:
+    type: LED + 330 ohm resistor
+    pinlabels: [resistor to long leg, short leg]
+
+cables:
+  Wires:
+    type: Jumper wires
+    wirecount: 2
+    colors: [RD, BK]
+
+connections:
+  - - Pico: [20, 18]
+    - Wires: [1, 2]
+    - LED: [1, 2]

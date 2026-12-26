@@ -61,6 +61,41 @@ A list down the page is easier to spot and read than one inside a sentence. Star
 - Keep each item under 76 characters. Longer ones wrap, and the second line isn't indented.
 - Do the same in `DN_DESC` and in the lesson's `README.md`, including "You need".
 
+## Diagrams
+
+An electronics lesson has two diagrams. Both are text files, so git shows what changed.
+
+| File | Tool | Use it to |
+|---|---|---|
+| `diagram.json` | [Wokwi](https://wokwi.com) | Show what the parts look like, and run the circuit in a browser before building it |
+| `wiring.yaml` | [WireViz](https://github.com/wireviz/WireViz) | Draw `wiring.svg`, a chart of which pin goes to which, for the README |
+
+They must match each other, the steps in `teach.sh` and the comments in the scripts. `check` finds a broken `diagram.json`, but it can't tell whether the wiring is right.
+
+**Wokwi**
+
+1. Open a [new Pico project](https://wokwi.com/projects/new/micropython-pi-pico) and paste in the lesson's `diagram.json` and a script as `main.py`.
+2. Move and wire the parts there, and press play to test it.
+3. Copy the finished `diagram.json` back into the lesson.
+
+- Pins are written `part:pin`, such as `pico:GP15`. The Pico's grounds are `GND.1` to `GND.8`, counted in physical pin order, so pin 18 is `GND.4`. The [format guide](https://docs.wokwi.com/diagram-format) has the rest.
+- Keep the Pico's `env` setting. It tells Wokwi to run MicroPython.
+- Start each script with `time.sleep(0.1)`, before it sets up any pins. Without it, GP15 can stay off in Wokwi while USB starts.
+- To save learners the pasting, save the project on Wokwi and use its link in the lesson's `guide` step. Projects on Wokwi's free plan are public.
+- A circuit that works in Wokwi hasn't been tested on hardware. Say "works in Wokwi" if you ran it there.
+
+**WireViz**
+
+It needs [Graphviz](https://graphviz.org/download/): `brew install graphviz` on macOS, or `sudo apt install graphviz` on Debian and Ubuntu. Only the author needs these tools, because `wiring.svg` is saved with the lesson.
+
+```bash
+python3 -m venv .venv      # skip this if .venv/ is already there
+.venv/bin/python -m pip install wireviz==0.4.1
+.venv/bin/wireviz -f s lessons/NN-name/wiring.yaml
+```
+
+Show it in the lesson's `README.md` with `![Wiring diagram](wiring.svg)`. Redraw it whenever `wiring.yaml` changes.
+
 ## Electronics
 
 - "Unplug the Pico" comes before every wiring step. Plugging back in comes only after a "check before you power up" step.

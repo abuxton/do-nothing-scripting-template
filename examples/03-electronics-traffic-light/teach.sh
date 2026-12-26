@@ -40,6 +40,14 @@ dn_steps() {
   explain "Which way round?" \
 "An LED only works one way. The long leg faces the GPIO pin and the short leg goes to GND. A resistor works either way round."
 
+  guide "https://wokwi.com/projects/new/micropython-pi-pico" "Try the circuit in Wokwi" \
+"Wokwi is a simulator in your browser: you can see the circuit and run it before you build it. The files to copy are in $LESSON. In the page that opens:
+1. Replace everything in its diagram.json tab with our diagram.json.
+2. Replace everything in its main.py tab with our 01_test_leds.py.
+3. Press the green play button.
+Each LED should light in turn: red, amber, green.
+The picture leaves out the breadboard. The next steps cover that."
+
   # ── Part 2: build the circuit ──────────────────────────────────────
   manual "Unplug the Pico" \
 "Disconnect USB before changing anything."

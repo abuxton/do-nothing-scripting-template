@@ -150,6 +150,28 @@ cmd_list() {
 FAILS=0; TODOS=0
 fail() { echo "  ✘ $1"; FAILS=$((FAILS + 1)); }
 
+check_diagram() { # file – is it a Wokwi diagram whose wires join parts that exist?
+  python3 -I -c '
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        diagram = json.load(f)
+    ids = [part["id"] for part in diagram["parts"] if part["type"]]
+    ends = [end for wire in diagram["connections"] for end in wire[:2]]
+    for name in ids:
+        if ids.count(name) > 1:
+            sys.exit("two parts are called " + name)
+    for end in ends:
+        part, _, pin = end.partition(":")
+        if not pin or (part not in ids and not part.startswith("$")):
+            sys.exit("a wire goes to " + end + ", which is not a pin on any part")
+except ValueError as error:
+    sys.exit("not valid JSON: " + str(error))
+except (AttributeError, KeyError, TypeError):
+    sys.exit("not a Wokwi diagram: it needs parts, each with an id and a type, and connections")
+' "$1"
+}
+
 check_lesson() { # path to teach.sh, relative to ROOT
   local lesson="$1" folder out file todo
   folder="$(dirname "$lesson")"
@@ -166,6 +188,10 @@ check_lesson() { # path to teach.sh, relative to ROOT
       out="$(python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$file" 2>&1)" \
         || fail "$file: $(printf '%s\n' "$out" | tail -n 1)"
     done
+    if [ -f "$folder/diagram.json" ]; then
+      out="$(check_diagram "$folder/diagram.json" 2>&1)" \
+        || fail "$folder/diagram.json: $(printf '%s\n' "$out" | tail -n 1)"
+    fi
   fi
 
   if ! out="$("$BASH" "$lesson" --dry-run </dev/null 2>&1)"; then

@@ -86,6 +86,22 @@ rm -r lessons/engine
 echo 'def broken(:' > lessons/development/main.py
 refuses "check finds broken Python" "$TOOL_CMD" check
 
+"$BASH" "$TOOL_CMD" new electronics lessons/wokwi "Wokwi" >/dev/null
+rm -r lessons/development
+works "check passes on the kit's Wokwi diagram" "$TOOL_CMD" check
+D=lessons/wokwi/diagram.json
+cp "$D" "$WORK/diagram"
+sed 's/"r1:2"/"r9:2"/' "$WORK/diagram" > "$D"
+refuses "check finds a wire to a missing part" "$TOOL_CMD" check
+says "and names the wire" "r9:2"
+sed 's/"id": "r1"/"id": "led1"/' "$WORK/diagram" > "$D"
+refuses "check finds two parts with one name" "$TOOL_CMD" check
+echo '{ "parts": [' > "$D"
+refuses "check finds broken JSON" "$TOOL_CMD" check
+echo '{}' > "$D"
+refuses "check finds JSON that isn't a diagram" "$TOOL_CMD" check
+says "and says what it needs" "not a Wokwi diagram"
+
 # Installing in another project
 O="$WORK/other"; mkdir "$O"; git -C "$O" init -q; echo keep > "$O/README.md"
 g() { git -C "$O" -c user.name=t -c user.email=t@example.com "$@"; }
