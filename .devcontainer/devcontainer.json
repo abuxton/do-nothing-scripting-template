@@ -1,6 +1,8 @@
 // Opens this project in GitHub Codespaces, or in VS Code's Dev Containers.
-// The image has bash, git, Python 3 and nano, which is everything the lessons
-// and the tool's tests need.
+// The image has bash, git, Python 3 and nano: enough to check lessons, read any
+// of them with --dry-run and run the tool's tests. A lesson only runs for real
+// here if it was written for it, so add the tools it needs to this file.
+// It can't reach USB devices such as a Pico from a codespace.
 {
   "name": "do-nothing lessons",
   "image": "mcr.microsoft.com/devcontainers/python:3-3.14-trixie",
@@ -10,6 +12,6 @@
       "extensions": ["timonwong.shellcheck"]
     }
   },
-  // Shows straight away whether the lessons work here. Runs none of their commands.
+  // Checks every lesson for missing or broken files. Runs none of their commands.
   "postCreateCommand": "./do-nothing/do-nothing check"
 }

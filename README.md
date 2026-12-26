@@ -18,7 +18,7 @@ The script does nothing on its own, and that's the point. Learners see the whole
 
 It needs only bash, including the old version that comes with macOS. Python 3 is needed for the development and electronics lessons.
 
-No computer to hand? It also opens in GitHub Codespaces with everything installed, and there's a guide to [working on an iPad](docs/ipad.md).
+No computer to hand? You can read any lesson with `--dry-run` in GitHub Codespaces or on an iPad. To run for real there, a lesson has to be [written for it from the start](docs/ipad.md#write-a-lesson-that-runs-in-ish-or-a-codespace). [Working on an iPad](docs/ipad.md) covers the setup.
 
 ## Start a new project
 
