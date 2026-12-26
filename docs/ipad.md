@@ -1,11 +1,11 @@
 # Working on an iPad
 
-There are two ways to run and write do-nothing lessons on an iPad:
+There are two ways to work on do-nothing lessons on an iPad. **To run them, use Codespaces.** iSH is for reading and small edits: some scripts don't work there, because they need tools it doesn't have.
 
 | | Good for | Needs |
 |---|---|---|
-| [iSH](https://ish.app) | Lessons and small edits, on the iPad itself | Nothing once it's set up, except to push and pull |
-| [GitHub Codespaces](#use-codespaces-instead) | Longer sessions, a full editor, running the tests | Internet and a GitHub account |
+| [iSH](https://ish.app) | Reading guides and lessons, and small edits, on the iPad itself | Nothing once it's set up, except to push and pull |
+| [GitHub Codespaces](#use-codespaces-to-run-lessons) | Running lessons and tests, a full editor | Internet and a GitHub account |
 
 A keyboard helps with both.
 
@@ -14,7 +14,7 @@ A keyboard helps with both.
 iSH is a small Linux that runs on the iPad. It's Alpine Linux, so you install packages with `apk add`. There's no `apt`.
 
 1. Install [iSH Shell](https://apps.apple.com/app/ish-shell/id1436902243) from the App Store and open it.
-2. Install what the lessons need, and a few things that make it nicer to work in:
+2. Install the basics, and a few things that make it nicer to work in:
 
    ```sh
    apk update
@@ -42,11 +42,10 @@ iSH is a small Linux that runs on the iPad. It's Alpine Linux, so you install pa
    ```bash
    git clone https://github.com/abuxton/do-nothing-scripting-template
    cd do-nothing-scripting-template
-   ./do-nothing/do-nothing check
    ./examples/01-scripting-traffic-log/teach.sh --dry-run | less -R
    ```
 
-   `check` should end with `Problems: 0`. Press `q` to leave `less`.
+   `--dry-run` shows the whole lesson and runs nothing. Press `q` to leave `less`. If a script stops in iSH, read the lesson's `README.md` instead, or run it in a codespace.
 
 ## Save your work to GitHub
 
@@ -75,6 +74,7 @@ Push often. Deleting the iSH app deletes everything in it. To back up all of iSH
 
 - **Two terminals:** run `tmux`, then press Ctrl+B and `c` for another window, and Ctrl+B and `n` to switch. Use the second one when you choose `m` to type a step yourself.
 - **Edit in another app:** in the Files app, tap **Edit** in the sidebar and turn on iSH. Your files then show up there for other apps.
+- **"not found" when a script runs:** it needs a tool you don't have. `apk search NAME` shows whether Alpine has it. If it doesn't, use a codespace.
 - **It's slow, Python most of all.** Give a command time before you stop it.
 - **iPadOS pauses iSH when you switch away.** Stay in the app while something runs. If a lesson stops, carry on with `--from N`.
 - **Web pages don't open from a step.** Copy the address into Safari instead.
@@ -83,7 +83,7 @@ Push often. Deleting the iSH app deletes everything in it. To back up all of iSH
 
 The [iSH wiki](https://github.com/ish-app/ish/wiki) has more.
 
-## Use Codespaces instead
+## Use Codespaces to run lessons
 
 A codespace is a Linux computer that you use in Safari. This project has a [setup file](../.devcontainer/devcontainer.json) for it, so bash, git and Python are ready when it opens.
 

@@ -6,7 +6,7 @@ You need bash, git and Python 3. Pick whichever suits you:
 
 - **Your own computer:** clone the repository. macOS's built-in bash is fine.
 - **GitHub Codespaces:** press **Code**, then **Codespaces**, then **Create codespace on main**. The [setup file](.devcontainer/devcontainer.json) installs everything. VS Code's Dev Containers extension uses the same file.
-- **An iPad:** follow [Working on an iPad](docs/ipad.md).
+- **An iPad:** use Codespaces to run things. [Working on an iPad](docs/ipad.md) covers that, and iSH for reading and small edits.
 
 ## Make a change
 
