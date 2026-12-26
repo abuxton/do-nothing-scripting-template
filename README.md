@@ -18,6 +18,8 @@ The script does nothing on its own, and that's the point. Learners see the whole
 
 It needs only bash, including the old version that comes with macOS. Python 3 is needed for the development and electronics lessons.
 
+No computer to hand? It also opens in GitHub Codespaces with everything installed, and there's a guide to [working on an iPad](docs/ipad.md).
+
 ## Start a new project
 
 1. Press **Use this template** on GitHub, then clone your new repository.
@@ -69,6 +71,10 @@ You can add your own kits. [The authoring guide](do-nothing/AUTHORING.md) covers
 | [Build a traffic light](examples/03-electronics-traffic-light/README.md) | Electronics: LEDs, resistors, output pins |
 
 Read one without running anything: `./examples/01-scripting-traffic-log/teach.sh --dry-run`
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers getting set up and what to run before a pull request.
 
 ## Where it came from
 

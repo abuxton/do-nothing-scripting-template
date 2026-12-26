@@ -1,0 +1,15 @@
+// Opens this project in GitHub Codespaces, or in VS Code's Dev Containers.
+// The image has bash, git, Python 3 and nano, which is everything the lessons
+// and the tool's tests need.
+{
+  "name": "do-nothing lessons",
+  "image": "mcr.microsoft.com/devcontainers/python:3-3.14-trixie",
+  "customizations": {
+    "vscode": {
+      // Python support comes with the image. This one checks bash as you type.
+      "extensions": ["timonwong.shellcheck"]
+    }
+  },
+  // Shows straight away whether the lessons work here. Runs none of their commands.
+  "postCreateCommand": "./do-nothing/do-nothing check"
+}
