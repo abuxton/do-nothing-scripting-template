@@ -4,6 +4,8 @@
 from machine import Pin
 import time
 
+time.sleep(0.1)    # let USB start first, or GP15 can stay off in Wokwi
+
 red = Pin(13, Pin.OUT)
 amber = Pin(14, Pin.OUT)
 green = Pin(15, Pin.OUT)
