@@ -1,10 +1,10 @@
 # Working on an iPad
 
-There are two ways to work on do-nothing lessons on an iPad. **To run them, use Codespaces.** iSH is for reading and small edits: some scripts don't work there, because they need tools it doesn't have.
+There are two ways to work on do-nothing lessons on an iPad. **In iSH you can read any lesson with `--dry-run`.** Running its steps for real is different: a lesson only works there if it was [written for the iPad from the start](#write-a-lesson-that-runs-on-an-ipad). To run any other lesson, use Codespaces.
 
 | | Good for | Needs |
 |---|---|---|
-| [iSH](https://ish.app) | Reading guides and lessons, and small edits, on the iPad itself | Nothing once it's set up, except to push and pull |
+| [iSH](https://ish.app) | Dry runs, reading guides, small edits, and lessons written for the iPad | Nothing once it's set up, except to push and pull |
 | [GitHub Codespaces](#use-codespaces-to-run-lessons) | Running lessons and tests, a full editor | Internet and a GitHub account |
 
 A keyboard helps with both.
@@ -45,7 +45,7 @@ iSH is a small Linux that runs on the iPad. It's Alpine Linux, so you install pa
    ./examples/01-scripting-traffic-log/teach.sh --dry-run | less -R
    ```
 
-   `--dry-run` shows the whole lesson and runs nothing. Press `q` to leave `less`. If a script stops in iSH, read the lesson's `README.md` instead, or run it in a codespace.
+   `--dry-run` shows the whole lesson and runs nothing. Press `q` to leave `less`. To run the steps for real, check that the lesson says it works on an iPad, or use a codespace.
 
 ## Save your work to GitHub
 
@@ -82,6 +82,19 @@ Push often. Deleting the iSH app deletes everything in it. To back up all of iSH
 - **"symbol not found" after installing something:** run `apk upgrade -a`.
 
 The [iSH wiki](https://github.com/ish-app/ish/wiki) has more.
+
+## Write a lesson that runs on an iPad
+
+Make the iPad the first decision, not something to fix at the end. Most lessons assume a computer, and the tools they use may not exist in iSH.
+
+- **Choose the tools first.** Before you write a step, install and run each tool it needs in iSH. If one isn't there, change the step or teach it another way.
+- **Use only bash, Python's standard library and packages from `apk`.** List the `apk add` line in the lesson's `README.md`.
+- **Leave out USB and anything that opens a window or a web page.** Give web addresses as text to copy.
+- **Keep commands light.** iSH is slow, so avoid big installs and long builds.
+- **Do the whole lesson in iSH, start to finish.** A dry run only shows the steps, so it can't tell you whether they work.
+- **Say so in the lesson's `README.md`:** "Runs on an iPad in iSH", once someone has done it there.
+
+The rest of [the authoring guide](../do-nothing/AUTHORING.md) still applies.
 
 ## Use Codespaces to run lessons
 
