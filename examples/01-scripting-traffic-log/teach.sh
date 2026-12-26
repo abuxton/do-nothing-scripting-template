@@ -9,7 +9,13 @@ until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
 . do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Count things with a pipeline"
-DN_DESC="Turn a log file into a summary, one command at a time, then save the commands as a script. Covers grep, cut, sort, uniq, pipes, arguments and exit codes."
+DN_DESC="Turn a log file into a summary, one command at a time, then save the commands as a script. Covers:
+- grep, to find lines
+- cut, to keep part of a line
+- sort and uniq, to count repeats
+- pipes
+- arguments
+- exit codes"
 
 dn_steps() {
   # ── Part 1: the idea ───────────────────────────────────────────────
@@ -17,7 +23,10 @@ dn_steps() {
 "A traffic light wrote down every change it made: the time, then the colour. How often was each colour lit? Counting by hand works once. A script works every time."
 
   cmd "Look at the data first" \
-"Always look before you count. head shows the first lines. Each line is a time, a space, then a colour." \
+"Always look before you count. head shows the first lines. Each line has:
+1. a time
+2. a space
+3. a colour" \
 "head -n 5 $LESSON/lights.log"
 
   # ── Part 2: one command at a time ──────────────────────────────────
@@ -51,7 +60,11 @@ dn_steps() {
 
   # ── Part 4: wrap up ────────────────────────────────────────────────
   explain "Recap" \
-"You looked at the data, built a pipeline one command at a time, and only then wrote a script. That order works for almost any script. Try next: make 01_summary.sh take the log file's name as an argument."
+"This order works for almost any script:
+1. Look at the data.
+2. Build a pipeline, one command at a time.
+3. Only then, write the script.
+Try next: make 01_summary.sh take the log file's name as an argument."
 }
 
 dn_main "$@"

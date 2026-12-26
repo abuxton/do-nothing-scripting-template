@@ -2,7 +2,15 @@
 
 Wire three LEDs to a Raspberry Pi Pico and run the UK traffic light sequence.
 
-**You need:** a Raspberry Pi Pico running MicroPython, a breadboard, a USB cable, red, amber and green 5 mm LEDs, 3× 330 Ω resistors, jumper wires.
+**You need:**
+
+- a Raspberry Pi Pico running MicroPython
+- a breadboard
+- a USB cable
+- a red, an amber and a green 5 mm LED
+- 3× 330 Ω resistors
+- jumper wires
+
 **Tested on hardware:** not yet.
 
 First time with a Pico? Make the setup lesson and run it once:
