@@ -5,27 +5,45 @@ cd "$(dirname "$0")" || exit 1
 . do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Start here – make this template yours"
-DN_DESC="Name your project, make a first lesson from a starter kit, check it, and clear out what you don't need. It's also a short tour of how these lessons work."
+DN_DESC="A short tour of how these lessons work. You will:
+- name your project
+- make a first lesson from a starter kit
+- check it
+- clear out what you don't need"
 DN_DONE="✔ Your project is ready."
-KINDS="$(./do-nothing/do-nothing kits | xargs)"
+KINDS="$(./do-nothing/do-nothing kits | sed 's/^/- /')"
 
 dn_steps() {
   explain "How this works" \
-"This is a do-nothing script: on its own, it does nothing. Each step explains itself and shows its exact command, and you decide what happens. Press r to run the command, m to type it yourself, or s to skip it. Your lessons will work the same way."
+"This is a do-nothing script: on its own, it does nothing. Each step explains itself and shows its exact command, and you decide what happens:
+- r runs the command
+- m means you type it yourself
+- s skips it
+Your lessons will work the same way."
 
   cmd "See the examples" \
-"There are three worked examples: scripting, development and electronics. Read any of them without running it by adding --dry-run." \
+"There are three worked examples:
+- scripting
+- development
+- electronics
+Read any of them without running it by adding --dry-run." \
 "./do-nothing/do-nothing list"
 
   ask PROJECT "Name your project" \
-"A short title for the top of the README. Leave out double quotes, dollar signs, backticks and backslashes." "My lessons"
+"A short title for the top of the README. Leave out:
+- double quotes
+- dollar signs
+- backticks
+- backslashes" "My lessons"
 
   cmd "Write your README" \
 "This replaces the template's README.md with a short one about your project. Git still has the old one." \
 "./do-nothing/do-nothing readme $(dn_q "$PROJECT") --force"
 
   ask KIND "Pick a starter kit" \
-"The kinds are: $KINDS. For electronics, choose pico-setup first if your project has no Pico set up yet." "scripting"
+"The kinds are:
+$KINDS
+For electronics, choose pico-setup first if your project has no Pico set up yet." "scripting"
 
   ask TOPIC "Name your first lesson" \
 "What will it teach? For example: Blink an LED." "My first lesson"
