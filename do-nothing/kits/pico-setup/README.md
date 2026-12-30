@@ -2,7 +2,12 @@
 
 Install `mpremote`, put MicroPython on the Pico and blink its own LED. Do this once per project.
 
-**You need:** any Raspberry Pi Pico, a USB cable that carries data, Python 3.
+**You need:**
+
+- any Raspberry Pi Pico
+- a USB cable that carries data
+- Python 3
+
 **Tested on hardware:** not yet as this lesson. The steps are adapted from [pihut-advent Day 1](https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day01).
 
 ## Lesson

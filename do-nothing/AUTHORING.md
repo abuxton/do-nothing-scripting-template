@@ -35,6 +35,7 @@ Text is in double quotes, so write `\"`, `\$` and `` \` `` for those characters.
 
 - **Go in this order:** the idea, one small thing that works, the full version, what to do if it fails, a recap.
 - **One new idea per step.** If the explanation needs "and also", split the step.
+- **Show lists as lists.** Put three or more items one per line, never in a sentence: parts, options, keys, checks, faults. See [Lists](#lists).
 - **Say what they should see.** "You should see OK" lets a learner know it worked. Say so when a step is meant to fail.
 - **Test the parts before the whole.** Check the wiring or the data before running the program that needs it.
 - **Say how to stop.** Put "(Ctrl+C to stop)" in the title of anything that loops forever.
@@ -42,6 +43,23 @@ Text is in double quotes, so write `\"`, `\$` and `` \` `` for those characters.
 - **Explain anything that installs, deletes or overwrites** before the command, and keep it inside the project folder.
 - **Leave things tidy.** End with outputs off and leftovers cleaned up, and say what to keep for next time.
 - **Link guides, don't copy them.** Write from their structure in your own words, and say which steps are extras.
+
+## Lists
+
+A list down the page is easier to spot and read than one inside a sentence. Start each item on its own line in the step's text:
+
+```bash
+  explain "What you need" \
+"Get these ready:
+- a breadboard
+- a USB cable
+- three 330 ohm resistors"
+```
+
+- Use `- ` for items in any order, and `1. ` for steps, sequences and faults to try in turn.
+- Put a short line before the list that says what it is.
+- Keep each item under 76 characters. Longer ones wrap, and the second line isn't indented.
+- Do the same in `DN_DESC` and in the lesson's `README.md`, including "You need".
 
 ## Electronics
 

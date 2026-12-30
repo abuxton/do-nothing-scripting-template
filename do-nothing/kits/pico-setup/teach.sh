@@ -9,7 +9,10 @@ until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
 . do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="{{TITLE}}"
-DN_DESC="Do this once per project: install mpremote, put MicroPython on the Pico and blink its own LED. The other electronics lessons need it."
+DN_DESC="Do this once per project. The other electronics lessons need it. You will:
+- install mpremote
+- put MicroPython on the Pico
+- blink the Pico's own LED"
 MPR=".venv/bin/python -m mpremote"   # keeps working if .venv/bin/mpremote breaks
 
 dn_steps() {
@@ -26,18 +29,34 @@ dn_steps() {
 "python3 -m venv --clear .venv"
 
   cmd "Install mpremote" \
-"mpremote is MicroPython's official command-line tool. It can run a file on the Pico, copy files to it, or give you a live Python prompt." \
+"mpremote is MicroPython's official command-line tool. It can:
+- run a file on the Pico
+- copy files to it
+- give you a live Python prompt" \
 ".venv/bin/python -m pip install --upgrade mpremote && $MPR version"
 
   # ── Part 2: firmware ───────────────────────────────────────────────
   explain "What is firmware, and what is BOOTSEL?" \
-"A new Pico doesn't understand Python yet, so we copy MicroPython onto it once. Hold the BOOTSEL button while plugging it in and the Pico appears as a USB drive. Copy a .uf2 file onto that drive and the Pico installs it and restarts. You can't break it this way: BOOTSEL mode is built into the chip."
+"A new Pico doesn't understand Python yet, so we copy MicroPython onto it once:
+1. Hold the BOOTSEL button while plugging it in.
+2. The Pico appears as a USB drive.
+3. Copy a .uf2 file onto that drive.
+4. The Pico installs it and restarts.
+You can't break it this way: BOOTSEL mode is built into the chip."
 
   guide "https://micropython.org/download/" "Download MicroPython" \
-"Search the page for your exact board (Pico, Pico W, Pico 2 or Pico 2 W) and download the newest .uf2 file under Releases. The wrong board's file won't work."
+"Search the page for your exact board:
+- Pico
+- Pico W
+- Pico 2
+- Pico 2 W
+Download the newest .uf2 file under Releases. The wrong board's file won't work."
 
   manual "Enter BOOTSEL mode" \
-"Unplug the Pico. Hold down the white BOOTSEL button, plug in the USB cable, then let go. A drive called RPI-RP2 appears (RP2350 on a Pico 2)."
+"1. Unplug the Pico.
+2. Hold down the white BOOTSEL button.
+3. Plug in the USB cable, then let go.
+A drive called RPI-RP2 appears (RP2350 on a Pico 2)."
 
   manual "Install it" \
 "Drag the .uf2 file onto that drive. The drive vanishes as the Pico restarts into MicroPython. Your computer may complain that the disk wasn't ejected; that's expected."

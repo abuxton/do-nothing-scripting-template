@@ -9,12 +9,20 @@ until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
 . do-nothing/do-nothing.sh || exit 1
 
 DN_TITLE="Test a traffic light"
-DN_DESC="Write the rules of a UK traffic light as a function, test it, break it on purpose and watch the test catch it. Covers functions, dictionaries and unit tests in Python."
+DN_DESC="Write the rules of a UK traffic light as a function, test it, then break it on purpose and watch the test catch it. Covers, in Python:
+- functions
+- dictionaries
+- unit tests"
 
 dn_steps() {
   # ── Part 1: the idea ───────────────────────────────────────────────
   explain "What we're building" \
-"A UK traffic light goes red, red and amber, green, amber, then red again. We'll write one function: give it the light that's on now, and it gives back the next one. No wires yet: working out the rules first makes the electronics easier."
+"A UK traffic light goes round in this order:
+1. red
+2. red and amber
+3. green
+4. amber
+Then it's red again. We'll write one function: give it the light that's on now, and it gives back the next one. No wires yet: working out the rules first makes the electronics easier."
 
   cmd "Check you have Python 3" \
 "The lesson uses only what comes with Python, so there is nothing to install." \
@@ -46,7 +54,11 @@ dn_steps() {
 
   # ── Part 4: wrap up ────────────────────────────────────────────────
   explain "Recap" \
-"You put the rules in one function, wrote down the right answers as tests, and saw a test catch a mistake. Try next: add a flashing amber for a pelican crossing, and write its test first."
+"What you did:
+- put the rules in one function
+- wrote down the right answers as tests
+- saw a test catch a mistake
+Try next: add a flashing amber for a pelican crossing, and write its test first."
 }
 
 dn_main "$@"

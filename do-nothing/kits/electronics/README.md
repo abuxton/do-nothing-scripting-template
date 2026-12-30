@@ -2,7 +2,13 @@
 
 TODO: one sentence on what the learner will build.
 
-**You need:** a Raspberry Pi Pico running MicroPython, a breadboard, a USB cable. TODO: the other parts, with values.
+**You need:**
+
+- a Raspberry Pi Pico running MicroPython
+- a breadboard
+- a USB cable
+- TODO: the other parts, one per line, with values
+
 **Tested on hardware:** not yet. TODO: change this once you've built it.
 
 ## Lesson
