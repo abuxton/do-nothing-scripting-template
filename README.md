@@ -57,7 +57,7 @@ and add the do-nothing tool to this repository. Then make a lesson about grep.
 |---|---|
 | `scripting` | Try a command, put it in a script, change it |
 | `development` | A small Python program and its tests; break it, watch the tests catch it, fix it |
-| `electronics` | A Raspberry Pi Pico circuit: theory, wiring, test, turn off |
+| `electronics` | A Raspberry Pi Pico circuit: theory, [Wokwi and WireViz diagrams](do-nothing/AUTHORING.md#diagrams), wiring, test, turn off |
 | `pico-setup` | A finished lesson that gets a Pico ready. Do it once per project |
 
 You can add your own kits. [The authoring guide](do-nothing/AUTHORING.md) covers that and how to write a good lesson, for people and coding agents.

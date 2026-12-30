@@ -24,6 +24,14 @@ dn_steps() {
   explain "How it works" \
 "TODO: the one electrical idea behind this circuit, in plain words."
 
+  guide "https://wokwi.com/projects/new/micropython-pi-pico" "Try the circuit in Wokwi" \
+"Wokwi is a simulator in your browser: you can see the circuit and run it before you build it. The files to copy are in $LESSON. In the page that opens:
+1. Replace everything in its diagram.json tab with our diagram.json.
+2. Replace everything in its main.py tab with our 01_test.py.
+3. Press the green play button.
+TODO: what you should see.
+The picture leaves out the breadboard. The next steps cover that."
+
   # ── Part 2: build the circuit ──────────────────────────────────────
   manual "Unplug the Pico" \
 "Disconnect USB before changing anything."

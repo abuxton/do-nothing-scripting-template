@@ -109,3 +109,5 @@ A personal GitHub account includes [some free hours each month](https://docs.git
 ## What an iPad can't do
 
 Neither way can reach a Raspberry Pi Pico plugged into the iPad. You can write and check electronics lessons, but do the wiring and `mpremote` steps on a computer. If that computer accepts SSH, you can use it from iSH: `ssh you@its-address`.
+
+To try a circuit without a Pico, open [Wokwi](https://wokwi.com/projects/new/micropython-pi-pico) in Safari and paste in the lesson's `diagram.json` and script. Wokwi runs in the browser, but nobody has tried these lessons in it on an iPad yet.

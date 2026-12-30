@@ -9,6 +9,7 @@ Rules for agents:
 - To write or change a lesson, follow [do-nothing/AUTHORING.md](do-nothing/AUTHORING.md).
 - Don't edit `do-nothing/` in a project that uses it, because updating replaces that folder. Put your own starter kits in `kits/KIND/`.
 - Ask the person before creating a repository, pushing, or replacing a README they wrote.
+- Give an electronics lesson both diagrams: `diagram.json` for Wokwi and `wiring.yaml` for WireViz. Keep them matching the steps. See "Diagrams" in the authoring guide.
 - Never say a circuit was tested on hardware. Only the person holding it can.
 - Needs `bash` 3.2 or newer and `git`. Development and electronics lessons also need `python3`.
 
@@ -45,11 +46,11 @@ To update later, fetch the template again and add `--update` to the install comm
 
 The first electronics lesson in a project needs a Pico that's set up. Make that lesson with `./do-nothing/do-nothing new pico-setup lessons/00-pico-setup "Set up a Pico"` and ask the person to run it.
 
-To write a lesson: make it from a kit, replace every `TODO:` in its folder, run `check --strict`, read its `--dry-run`, add it to the README's table, then ask the person to do it from start to finish.
+To write a lesson: make it from a kit, replace every `TODO:` in its folder, draw `wiring.svg` if it has a `wiring.yaml`, run `check --strict`, read its `--dry-run`, add it to the README's table, then ask the person to do it from start to finish.
 
 ## Reference
 
-- [do-nothing/AUTHORING.md](do-nothing/AUTHORING.md): step types, helpers, what makes a good lesson, electronics safety
+- [do-nothing/AUTHORING.md](do-nothing/AUTHORING.md): step types, helpers, what makes a good lesson, Wokwi and WireViz diagrams, electronics safety
 - [do-nothing/do-nothing.sh](do-nothing/do-nothing.sh): the lesson engine that every `teach.sh` loads
 
 ## Optional

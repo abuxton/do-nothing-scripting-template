@@ -1,0 +1,52 @@
+# Build a traffic light - the wiring, drawn by WireViz. Redraw wiring.svg after each change:
+#   .venv/bin/wireviz -f s examples/03-electronics-traffic-light/wiring.yaml
+connectors:
+  Pico:
+    type: Raspberry Pi Pico
+    pins: [17, 19, 20, 18]         # physical pin numbers
+    pinlabels: [GP13, GP14, GP15, GND]
+  Red: &led
+    type: LED + 330 ohm resistor
+    pinlabels: [resistor to long leg, short leg]
+  Amber: *led
+  Green: *led
+  Rail:
+    type: Breadboard - rail
+    pinlabels: [Pico, red LED, amber LED, green LED]
+
+cables:
+  Signals:
+    type: Jumper wires
+    wirecount: 3
+    colors: [RD, OG, GN]
+  Ground:
+    type: Jumper wire
+    wirecount: 1
+    colors: [BK]
+  Returns:
+    type: Short legs
+    wirecount: 3
+    colors: [BK, BK, BK]
+
+connections:
+  - - Pico: [17]
+    - Signals: [1]
+    - Red: [1]
+  - - Pico: [19]
+    - Signals: [2]
+    - Amber: [1]
+  - - Pico: [20]
+    - Signals: [3]
+    - Green: [1]
+  - - Pico: [18]
+    - Ground: [1]
+    - Rail: [1]
+  - - Red: [2]
+    - Returns: [1]
+    - Rail: [2]
+  - - Amber: [2]
+    - Returns: [2]
+    - Rail: [3]
+  - - Green: [2]
+    - Returns: [3]
+    - Rail: [4]

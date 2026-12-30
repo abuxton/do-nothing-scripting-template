@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "author": "do-nothing scripting template",
+  "editor": "wokwi",
+  "parts": [
+    {"type": "wokwi-pi-pico", "id": "pico", "top": 0, "left": 0, "attrs": {"env": "micropython-20260406-v1.28.0"}},
+    {"type": "wokwi-resistor", "id": "r1", "top": 80, "left": -120, "attrs": {"value": "330"}},
+    {"type": "wokwi-resistor", "id": "r2", "top": 180, "left": -120, "attrs": {"value": "330"}},
+    {"type": "wokwi-resistor", "id": "r3", "top": 280, "left": -120, "attrs": {"value": "330"}},
+    {"type": "wokwi-led", "id": "red", "top": 40, "left": -200, "attrs": {"color": "red"}},
+    {"type": "wokwi-led", "id": "amber", "top": 140, "left": -200, "attrs": {"color": "orange"}},
+    {"type": "wokwi-led", "id": "green", "top": 240, "left": -200, "attrs": {"color": "limegreen"}}
+  ],
+  "connections": [
+    ["pico:GP13", "r1:2", "red", ["h-20", "v0"]],
+    ["pico:GP14", "r2:2", "orange", ["h-30", "v0"]],
+    ["pico:GP15", "r3:2", "green", ["h-20", "v0"]],
+    ["r1:1", "red:A", "red", ["h0"]],
+    ["r2:1", "amber:A", "orange", ["h0"]],
+    ["r3:1", "green:A", "green", ["h0"]],
+    ["red:C", "amber:C", "black", ["v10", "h-30", "v100", "h30"]],
+    ["amber:C", "green:C", "black", ["v10", "h-30", "v100", "h30"]],
+    ["green:C", "pico:GND.4", "black", ["v40", "h150", "v0"]]
+  ]
+}

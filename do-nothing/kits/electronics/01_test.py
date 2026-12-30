@@ -3,6 +3,8 @@
 from machine import Pin
 import time
 
+time.sleep(0.1)    # let USB start first, or GP15 can stay off in Wokwi
+
 led = Pin(15, Pin.OUT)    # GP15 is physical pin 20
 
 for _ in range(3):
