@@ -1,0 +1,36 @@
+/* What the lesson pages add to style.css. */
+header.lesson .kicker a { color: inherit; text-decoration: none; }
+.facts, .credit { font-size: 0.9rem; color: var(--muted); }
+.facts ul { margin-top: 0; padding-left: 1.4rem; }
+img { max-width: 100%; height: auto; background: #fff; }
+button { font: 600 0.8rem/1 system-ui, sans-serif; color: var(--ink); background: #fff; border: 1px solid #b9b4a6; border-radius: 4px; padding: 0.6rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
+[hidden] { display: none !important; }
+summary { cursor: pointer; font-size: 0.92rem; }
+.more { margin: 1.2rem 0; }
+
+/* One step at a time, once lesson.js is running. Without it, every step shows. */
+.step h2 { margin-top: 1.4rem; }
+.step + .step { border-top: 1px solid var(--rule); }
+.js .step { border-top: 0; }
+.js .step.off { display: none; }
+.walk { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
+.walk .where { flex: 1; font: 0.85rem/1 system-ui, sans-serif; color: var(--muted); }
+.walk .next { background: var(--accent); border-color: var(--accent); color: #fff; }
+.walk-end { border: 0; justify-content: space-between; margin: 1.5rem 0; }
+.hint { margin: 0; font: 0.8rem/1.4 system-ui, sans-serif; color: var(--muted); }
+
+.shell { position: relative; }
+.shell pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 5.5rem; }
+.js .shell .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
+html:not(.js) .copy { display: none; }
+
+@media (max-width: 40rem) {
+  .walk { gap: 0.5rem; }
+  .walk .where { white-space: nowrap; }
+  .walk button { padding: 0.6rem 0.7rem; }
+  nav.course { flex-wrap: wrap; }
+}
+@media print { .walk, .copy { display: none !important; } .js .step.off { display: revert; } }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test a traffic light</title>
+<meta name="description" content="Write the rules of a UK traffic light as a function, then let tests catch a mistake.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Examples</a> · Lesson 2 of 3</div>
+  <h1>Test a traffic light</h1>
+  <p class="lede">Write the rules of a UK traffic light as a function, then let tests catch a mistake.</p>
+  <div class="facts">
+<p><strong>You need:</strong> Python 3.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./examples/02-development-traffic-light/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>What we're building</h2>
+<p>A UK traffic light goes round in this order:</p>
+<ol><li>red</li><li>red and amber</li><li>green</li><li>amber</li></ol>
+<p>Then it's red again. We'll write one function: give it the light that's on now, and it gives back the next one. No wires yet: working out the rules first makes the electronics easier.</p>
+</section>
+<section class="step">
+<h2>Check you have Python 3</h2>
+<p>The lesson uses only what comes with Python, so there is nothing to install.</p>
+<div class="shell"><pre>python3 --version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Run the traffic light</h2>
+<p>NEXT is a dictionary: look up a word, get another word back. next_light() does the lookup. You should see five lines, starting and ending with red.</p>
+<details open><summary>Read lights.py first</summary><pre># A UK traffic light: which light comes next?
+
+NEXT = {
+    "red": "red and amber",
+    "red and amber": "green",
+    "green": "amber",
+    "amber": "red",
+}
+
+
+def next_light(now):
+    return NEXT[now]
+
+
+if __name__ == "__main__":    # only when run directly, not when a test imports it
+    light = "red"
+    print(light)
+    for _ in range(4):
+        light = next_light(light)
+        print(light)</pre></details>
+<div class="shell"><pre>python3 examples/02-development-traffic-light/lights.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Run the tests</h2>
+<p>A test says what the right answer is, so the computer can check it every time. You should see 'Ran 3 tests' and OK.</p>
+<details open><summary>Read test_lights.py first</summary><pre># Tests for lights.py. Run them with: python3 examples/02-development-traffic-light/test_lights.py
+import unittest
+
+from lights import next_light
+
+
+class TestNextLight(unittest.TestCase):
+    def test_green_warns_before_stopping(self):
+        self.assertEqual(next_light("green"), "amber")
+
+    def test_four_changes_make_a_full_cycle(self):
+        light = "red"
+        for _ in range(4):
+            light = next_light(light)
+        self.assertEqual(light, "red")
+
+    def test_unknown_light_is_an_error(self):
+        with self.assertRaises(KeyError):
+            next_light("blue")
+
+
+if __name__ == "__main__":
+    unittest.main()</pre></details>
+<div class="shell"><pre>python3 examples/02-development-traffic-light/test_lights.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Break it on purpose</h2>
+<p class="hint">You do this by hand</p>
+<p>Open examples/02-development-traffic-light/lights.py. In NEXT, change the line for "green" so that it goes straight to "red". Save the file. On a real road that change would be dangerous, and it's only one word.</p>
+</section>
+<section class="step">
+<h2>Watch the tests catch it</h2>
+<p>You should see FAILED, and the lesson should report 'exited with 1'. Read the lines starting with AssertionError: they show what the code said and what the test expected.</p>
+<div class="shell"><pre>python3 examples/02-development-traffic-light/test_lights.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Put it right</h2>
+<p class="hint">You do this by hand</p>
+<p>Change "green" back so that it goes to "amber", and save.</p>
+</section>
+<section class="step">
+<h2>Check it's fixed</h2>
+<p>You should see OK again.</p>
+<div class="shell"><pre>python3 examples/02-development-traffic-light/test_lights.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>What you did:</p>
+<ul><li>put the rules in one function</li><li>wrote down the right answers as tests</li><li>saw a test catch a mistake</li></ul>
+<p>Try next: add a flashing amber for a pelican crossing, and write its test first.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can write a rule as a function, and let a test tell you when a change breaks it.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="0" data-why="the tests read the file on disk, not what&#x27;s in your editor.">
+<legend>1. You break the code on purpose and the tests still pass. What should you check first?</legend>
+<label><input type="radio" name="q1" value="0"> That you saved the file</label>
+<label><input type="radio" name="q1" value="1"> That Python is up to date</label>
+<label><input type="radio" name="q1" value="2"> That the light is green</label>
+</fieldset>
+<fieldset data-answer="1" data-why="when a small piece goes wrong, its test points straight at it.">
+<legend>2. What is a unit test for?</legend>
+<label><input type="radio" name="q2" value="0"> Making the program run faster</label>
+<label><input type="radio" name="q2" value="1"> Checking that a small piece of code gives the right answer</label>
+<label><input type="radio" name="q2" value="2"> Finding spelling mistakes in comments</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://docs.python.org/3/library/unittest.html">Python's unittest documentation</a>. The "Basic example" near the top is enough for now.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong><code>SyntaxError</code> after your edit:</strong> a quote or a comma is missing on the line you changed.</li><li><strong>The tests still pass after you break it:</strong> the file isn't saved.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "What should happen for a colour that doesn't exist, and how would I test it?"</div>
+<nav class="course"><a href="../../examples/01-scripting-traffic-log/index.html">Previous: Count things with a pipeline</a><a href="../../index.html">All lessons</a><a href="../../examples/03-electronics-traffic-light/index.html">Next: Build a traffic light</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

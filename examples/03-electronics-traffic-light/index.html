@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a traffic light</title>
+<meta name="description" content="Wire three LEDs to a Raspberry Pi Pico and run the UK traffic light sequence.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Examples</a> · Lesson 3 of 3</div>
+  <h1>Build a traffic light</h1>
+  <p class="lede">Wire three LEDs to a Raspberry Pi Pico and run the UK traffic light sequence.</p>
+  <div class="facts">
+<p><strong>You need:</strong></p>
+<ul><li>a Raspberry Pi Pico running MicroPython</li><li>a breadboard</li><li>a USB cable</li><li>a red, an amber and a green 5 mm LED</li><li>3× 330 Ω resistors</li><li>jumper wires</li></ul>
+<p><strong>Tested on hardware:</strong> not yet.</p>
+<p>First time with a Pico? Make the setup lesson and run it once:</p>
+<pre>./do-nothing/do-nothing new pico-setup lessons/00-pico-setup "Set up a Pico"
+./lessons/00-pico-setup/teach.sh</pre>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./examples/03-electronics-traffic-light/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>What you need</h2>
+<p>Get these ready:</p>
+<ul><li>a Raspberry Pi Pico running MicroPython</li><li>a breadboard</li><li>a USB cable</li><li>a red 5 mm LED</li><li>an amber 5 mm LED</li><li>a green 5 mm LED</li><li>three 330 ohm resistors</li><li>jumper wires</li></ul>
+</section>
+<section class="step">
+<h2>Is your Pico set up?</h2>
+<p>You need MicroPython on the Pico and mpremote on your computer, once per project. If you haven't done that yet, make the setup lesson and run it first:<br>
+./do-nothing/do-nothing new pico-setup lessons/00-pico-setup "Set up a Pico"<br>
+./lessons/00-pico-setup/teach.sh</p>
+</section>
+<section class="step">
+<h2>Why each LED needs a resistor</h2>
+<p>An LED takes as much current as it can get, which can damage it and the Pico's pin. A resistor in line with it sets a limit. With 330 ohms on the Pico's 3.3 V, each LED gets only a few thousandths of an amp: plenty to see, and safe for the pin.</p>
+</section>
+<section class="step">
+<h2>Which way round?</h2>
+<p>An LED only works one way. The long leg faces the GPIO pin and the short leg goes to GND. A resistor works either way round.</p>
+</section>
+<section class="step">
+<h2>Try the circuit in Wokwi</h2>
+<p>Wokwi is a simulator in your browser: you can see the circuit and run it before you build it. The files to copy are in examples/03-electronics-traffic-light. In the page that opens:</p>
+<ol><li>Replace everything in its diagram.json tab with our diagram.json.</li><li>Replace everything in its main.py tab with our 01_test_leds.py.</li><li>Press the green play button.</li></ol>
+<p>Each LED should light in turn: red, amber, green.<br>
+The picture leaves out the breadboard. The next steps cover that.</p>
+<p><a href="https://wokwi.com/projects/new/micropython-pi-pico">Open wokwi.com/projects/new/micropython-pi-pico</a></p>
+</section>
+<section class="step">
+<h2>Unplug the Pico</h2>
+<p class="hint">You do this by hand</p>
+<p>Disconnect USB before changing anything.</p>
+</section>
+<section class="step">
+<h2>Wire the three LEDs</h2>
+<p class="hint">You do this by hand</p>
+<p>GP13 (pin 17) -&gt; 330 ohm resistor -&gt; RED long leg<br>
+GP14 (pin 19) -&gt; 330 ohm resistor -&gt; AMBER long leg<br>
+GP15 (pin 20) -&gt; 330 ohm resistor -&gt; GREEN long leg<br>
+All three short legs -&gt; the breadboard's - rail<br>
+The - rail -&gt; GND (pin 18)<br>
+Pin 18 sits between GP13 and GP14, so don't count it as a GPIO pin.</p>
+</section>
+<section class="step">
+<h2>Check before you power up</h2>
+<p class="hint">You do this by hand</p>
+<p>Trace each path with a finger, in this order:</p>
+<ol><li>GPIO pin</li><li>resistor</li><li>long leg</li><li>short leg</li><li>the - rail</li><li>GND</li></ol>
+<p>Is there a resistor in all three? Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step">
+<h2>Is the Pico there?</h2>
+<p>mpremote lists the USB serial devices it can see. Nothing listed? Try another cable: some only carry power.</p>
+<div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Test the wiring first</h2>
+<p>This lights one LED at a time and prints its name. If the name and the colour don't match, two wires are swapped. Finding that now means a wiring fault can't look like a code fault later.</p>
+<details open><summary>Read 01_test_leds.py first</summary><pre># Light one LED at a time, to prove the wiring
+# Wiring: GP13 (pin 17), GP14 (pin 19), GP15 (pin 20) -&gt; 330 ohm resistor -&gt;
+#   long leg of the red, amber and green LEDs. Short legs -&gt; GND (pin 18).
+from machine import Pin
+import time
+
+time.sleep(0.1)    # let USB start first, or GP15 can stay off in Wokwi
+
+red = Pin(13, Pin.OUT)
+amber = Pin(14, Pin.OUT)
+green = Pin(15, Pin.OUT)
+
+for name, led in (("red", red), ("amber", amber), ("green", green)):
+    print(name)
+    led.value(1)
+    time.sleep(1)
+    led.value(0)</pre></details>
+<div class="shell"><pre>.venv/bin/python -m mpremote run examples/03-electronics-traffic-light/01_test_leds.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Run the traffic light</h2>
+<p class="hint">Runs until you press Ctrl+C</p>
+<p>Each step of the sequence says which LEDs are on and for how long. It's the same order as the development example:</p>
+<ol><li>red</li><li>red and amber</li><li>green</li><li>amber</li></ol>
+<details open><summary>Read 02_traffic_light.py first</summary><pre># A UK traffic light (Ctrl+C to stop)
+# Wiring: GP13 (pin 17), GP14 (pin 19), GP15 (pin 20) -&gt; 330 ohm resistor -&gt;
+#   long leg of the red, amber and green LEDs. Short legs -&gt; GND (pin 18).
+from machine import Pin
+import time
+
+time.sleep(0.1)    # let USB start first, or GP15 can stay off in Wokwi
+
+red = Pin(13, Pin.OUT)
+amber = Pin(14, Pin.OUT)
+green = Pin(15, Pin.OUT)
+
+# Each step: red, amber, green (1 = on), then how many seconds it lasts
+SEQUENCE = [
+    (1, 0, 0, 4),
+    (1, 1, 0, 1),
+    (0, 0, 1, 4),
+    (0, 1, 0, 1),
+]
+
+while True:
+    for r, a, g, seconds in SEQUENCE:
+        red.value(r)
+        amber.value(a)
+        green.value(g)
+        time.sleep(seconds)</pre></details>
+<div class="shell"><pre>.venv/bin/python -m mpremote run examples/03-electronics-traffic-light/02_traffic_light.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Turn everything off</h2>
+<p>Outputs keep their last state when a program stops, so set all three LEDs LOW.</p>
+<div class="shell"><pre>.venv/bin/python -m mpremote exec "from machine import Pin; [Pin(p, Pin.OUT).value(0) for p in (13, 14, 15)]; print('All off')"</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>If an LED doesn't light</h2>
+<p>Check these in order:</p>
+<ol><li>It's in backwards: turn it round.</li><li>Its resistor isn't in the same row as its leg or its wire.</li><li>None of them light: the - rail isn't joined to GND (pin 18).</li><li>The wrong one lights: two GPIO wires are swapped.</li></ol>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>What you did:</p>
+<ul><li>limited current with resistors</li><li>tested the circuit before the program</li><li>drove three outputs from one list</li></ul>
+<p>Try next: add a button that asks for the green light.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can wire several outputs to a Pico, test them, and drive them all from one list.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="without a limit, the LED can take enough current to damage itself and the pin.">
+<legend>1. What does the resistor do for the LED?</legend>
+<label><input type="radio" name="q1" value="0"> It makes the LED brighter</label>
+<label><input type="radio" name="q1" value="1"> It limits the current</label>
+<label><input type="radio" name="q1" value="2"> It lets the LED work either way round</label>
+</fieldset>
+<fieldset data-answer="1" data-why="an LED only works one way, with its long leg towards the GPIO pin and its short leg towards GND.">
+<legend>2. Which leg of the LED faces the GPIO pin here?</legend>
+<label><input type="radio" name="q2" value="0"> The short leg</label>
+<label><input type="radio" name="q2" value="1"> The long leg</label>
+<label><input type="radio" name="q2" value="2"> Either leg</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://docs.micropython.org/en/latest/rp2/quickref.html">MicroPython's quick reference for the Pico</a>. Read "Pins and GPIO" first.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>Wiring</summary>
+<p><strong>Unplug USB before wiring.</strong> Check pins on <a href="https://pico.pinout.xyz">pico.pinout.xyz</a>.</p>
+<pre>GP13 (pin 17) ──► 330 Ω ──► red LED long leg
+GP14 (pin 19) ──► 330 Ω ──► amber LED long leg
+GP15 (pin 20) ──► 330 Ω ──► green LED long leg
+all three short legs ──► GND (pin 18)</pre>
+<p><a href="wiring.svg"><img src="wiring.svg" alt="Wiring diagram: the Pico, three LEDs with resistors and the ground rail"></a></p>
+<p><strong>See it before you build it:</strong> <a href="diagram.json"><code>diagram.json</code></a> is the same circuit for <a href="https://wokwi.com">Wokwi</a>, a simulator in your browser. Start a <a href="https://wokwi.com/projects/new/micropython-pi-pico">new Pico project</a>, then replace its <code>diagram.json</code> with this one and its <code>main.py</code> with <a href="01_test_leds.py"><code>01_test_leds.py</code></a>.</p>
+</details>
+<details class="more"><summary>If it doesn't work</summary>
+<ol><li><strong>One LED stays dark:</strong> it's in backwards, or its resistor is in the wrong row.</li><li><strong>They all stay dark:</strong> the − rail isn't joined to GND (pin 18).</li><li><strong>The wrong one lights:</strong> two GPIO wires are swapped.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "How would I add a button that asks for the green light?"</div>
+<nav class="course"><a href="../../examples/02-development-traffic-light/index.html">Previous: Test a traffic light</a><a href="../../index.html">All lessons</a><span></span></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

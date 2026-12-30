@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count things with a pipeline</title>
+<meta name="description" content="Turn a log file into a summary, one command at a time, then save the commands as a script.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Examples</a> · Lesson 1 of 3</div>
+  <h1>Count things with a pipeline</h1>
+  <p class="lede">Turn a log file into a summary, one command at a time, then save the commands as a script.</p>
+  <div class="facts">
+<p><strong>You need:</strong> a terminal.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./examples/01-scripting-traffic-log/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>The problem</h2>
+<p>A traffic light wrote down every change it made: the time, then the colour. How often was each colour lit? Counting by hand works once. A script works every time.</p>
+</section>
+<section class="step">
+<h2>Look at the data first</h2>
+<p>Always look before you count. head shows the first lines. Each line has:</p>
+<ol><li>a time</li><li>a space</li><li>a colour</li></ol>
+<div class="shell"><pre>head -n 5 examples/01-scripting-traffic-log/lights.log</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Count one colour</h2>
+<p>grep finds the lines that contain 'green', and -c counts them instead of printing them. You should see 4.</p>
+<div class="shell"><pre>grep -c green examples/01-scripting-traffic-log/lights.log</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Keep only the colours</h2>
+<p>cut splits each line at the space (-d ' ') and keeps the second piece (-f 2). The times are gone.</p>
+<div class="shell"><pre>cut -d ' ' -f 2 examples/01-scripting-traffic-log/lights.log</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Join commands with a pipe</h2>
+<p>The | sends one command's output into the next. uniq -c counts repeats, but only when they are next to each other, so sort has to go first.</p>
+<div class="shell"><pre>cut -d ' ' -f 2 examples/01-scripting-traffic-log/lights.log | sort | uniq -c</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Save the pipeline as a script</h2>
+<p>The same pipeline in a file. A second sort puts the biggest count first: -n compares numbers, -r reverses. Amber should win with 8, because it lights twice in every cycle.</p>
+<details open><summary>Read 01_summary.sh first</summary><pre>#!/usr/bin/env bash
+# How many times was each colour lit? Biggest count first.
+set -eu
+cd "$(dirname "$0")"
+
+cut -d ' ' -f 2 lights.log | sort | uniq -c | sort -rn</pre></details>
+<div class="shell"><pre>bash examples/01-scripting-traffic-log/01_summary.sh</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Pick a colour</h2>
+<p>The next script takes a colour as an argument: a value you give it on the command line.</p>
+<div class="note">The commands on this page use <code>red</code>. Swap in your own answer when you type them.</div>
+</section>
+<section class="step">
+<h2>Give the script an argument</h2>
+<p>Inside the script, $1 is the first thing you typed after its name. A colour that isn't in the log makes it stop with an error.</p>
+<details open><summary>Read 02_when.sh first</summary><pre>#!/usr/bin/env bash
+# When was one colour lit?   Usage: ./02_when.sh COLOUR
+set -eu
+cd "$(dirname "$0")"
+
+colour="${1:?which colour? Try: ./02_when.sh red}"
+
+if ! grep -q " $colour$" lights.log; then    # $ means the end of the line
+  echo "No $colour light in the log" &gt;&amp;2      # &gt;&amp;2 sends it to the error output
+  exit 1
+fi
+
+echo "$colour was lit at:"
+grep " $colour$" lights.log | cut -d ' ' -f 1</pre></details>
+<div class="shell"><pre>bash examples/01-scripting-traffic-log/02_when.sh red</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Make it fail on purpose</h2>
+<p>There's no blue light, so this should say so, and the lesson should report 'exited with 1'. Every command ends with a number: 0 means it worked, anything else means it didn't. That is how scripts know when to stop.</p>
+<div class="shell"><pre>bash examples/01-scripting-traffic-log/02_when.sh blue</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>This order works for almost any script:</p>
+<ol><li>Look at the data.</li><li>Build a pipeline, one command at a time.</li><li>Only then, write the script.</li></ol>
+<p>Try next: make 01_summary.sh take the log file's name as an argument.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can turn a log file into a summary, and save the commands as a script you can run again.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="sorting puts the same colours together, so each one gets a single count.">
+<legend>1. Why does <code>sort</code> come before <code>uniq -c</code>?</legend>
+<label><input type="radio" name="q1" value="0"> uniq can only read numbers</label>
+<label><input type="radio" name="q1" value="1"> uniq only counts repeats that are next to each other</label>
+<label><input type="radio" name="q1" value="2"> sort removes the times from each line</label>
+</fieldset>
+<fieldset data-answer="2" data-why="0 means it worked, and anything else means it didn&#x27;t.">
+<legend>2. A command ends with exit code 1. What does that tell you?</legend>
+<label><input type="radio" name="q2" value="0"> It printed one line</label>
+<label><input type="radio" name="q2" value="1"> It worked the first time</label>
+<label><input type="radio" name="q2" value="2"> Something didn't work</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Pipelines in the Bash manual</a>. The first few paragraphs cover what the | does.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>The same colour is listed several times:</strong> <code>sort</code> is missing before <code>uniq -c</code>.</li><li><strong><code>Permission denied</code>:</strong> run it with <code>bash 01_summary.sh</code>, or make it executable with <code>chmod +x</code>.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "How would I count the colours for one hour only?"</div>
+<nav class="course"><span></span><a href="../../index.html">All lessons</a><a href="../../examples/02-development-traffic-light/index.html">Next: Test a traffic light</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

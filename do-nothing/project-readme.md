@@ -27,4 +27,6 @@ Each lesson's folder has a `README.md`, the lesson's code and a `teach.sh`. The 
 ./do-nothing/do-nothing check
 ```
 
+Want a web page for a lesson too? `./do-nothing/do-nothing page lessons/02-next` adds one, and `./do-nothing/do-nothing pages` builds them again after a change.
+
 `./do-nothing/do-nothing help` lists everything else. [The authoring guide](do-nothing/AUTHORING.md) covers how to write a good one.

@@ -102,6 +102,60 @@ echo '{}' > "$D"
 refuses "check finds JSON that isn't a diagram" "$TOOL_CMD" check
 says "and says what it needs" "not a Wokwi diagram"
 
+# Lesson pages
+rm -r lessons kits
+if [ -e index.html ]; then flunk "no pages unless asked for"; else pass "no pages unless asked for"; fi
+works "new --page" "$TOOL_CMD" new --page scripting lessons/02-two "Bob's & <my> lesson"
+works "new --page keeps a kit's own page.md" "$TOOL_CMD" new --page pico-setup lessons/10-ten "Ten"
+works "new without --page" "$TOOL_CMD" new scripting lessons/03-three "Three"
+if [ -e lessons/03-three/page.md ]; then flunk "makes no page"; else pass "makes no page"; fi
+works "a finished kit's page has no TODOs" -c '! grep -q TODO: lessons/10-ten/page.md lessons/10-ten/index.html'
+works "check passes on fresh pages" "$TOOL_CMD" check
+cp index.html "$WORK/out"
+says "the index escapes titles" "Bob's &amp; &lt;my&gt; lesson"
+works "the index is in number order" -c 'tr -d "\n" < index.html | grep -q "02-two.*10-ten" && ! grep -q 03-three index.html'
+works "page, for a lesson you have" "$TOOL_CMD" page lessons/03-three/
+works "it joins the index" -c 'grep -q lessons/03-three/index.html index.html'
+refuses "page, where there's no lesson" "$TOOL_CMD" page lessons/nowhere
+
+cat > lessons/03-three/teach.sh <<'EOF'
+#!/usr/bin/env bash
+LESSON="$(cd "$(dirname "$0")" && pwd)"
+cd "$LESSON/../.." && . do-nothing/do-nothing.sh
+dn_steps() {
+  ask WHO "Who" "A name." "O'Brien & co"
+  cmd "Greet (Ctrl+C to stop)" "Look:
+- one
+- two" "echo $(dn_q "$WHO")"
+  guide "https://example.com/a?b=1&c=2" "Look here"
+  cmd "Run it" "Go." "$(show_and_run "bash" 01_first.sh)"
+}
+dn_main "$@"
+EOF
+refuses "check finds a page that's out of date" "$TOOL_CMD" check
+says "and says how to fix it" "do-nothing pages: lessons/03-three/index.html"
+works "pages" "$TOOL_CMD" pages
+works "pages --check" "$TOOL_CMD" pages --check
+cp lessons/03-three/index.html "$WORK/out"
+says "an answer is quoted in later commands" "echo 'O'\\''Brien &amp; co'"
+says "a list is a list" "<ul><li>one</li><li>two</li></ul>"
+says "a guide is a link" 'href="https://example.com/a?b=1&amp;c=2"'
+says "a script is shown, then run on its own" "<pre>bash lessons/03-three/01_first.sh</pre>"
+echo ':root { --accent: teal; }' > theme.css
+works "pages, with a theme" "$TOOL_CMD" pages
+works "every page loads it" -c 'grep -q ../../theme.css lessons/02-two/index.html'
+sed 's/- \[x\]/- [ ]/' lessons/03-three/page.md > "$WORK/t" && cp lessons/03-three/page.md "$WORK/page" && cp "$WORK/t" lessons/03-three/page.md
+refuses "a question with no right answer" "$TOOL_CMD" pages
+says "and names it" "lessons/03-three: page.md: question 1"
+cp "$WORK/page" lessons/03-three/page.md
+echo mine > lessons/03-three/index.html
+refuses "a page someone else made isn't replaced" "$TOOL_CMD" pages
+works "it's still there" -c 'grep -qx mine lessons/03-three/index.html'
+rm lessons/*/page.md
+works "taking every page away" "$TOOL_CMD" pages
+if [ -e index.html ] || [ -e lessons/02-two/index.html ]; then flunk "removes the built ones"; else pass "removes the built ones"; fi
+works "and leaves the rest" -c 'grep -qx mine lessons/03-three/index.html'
+
 # Installing in another project
 O="$WORK/other"; mkdir "$O"; git -C "$O" init -q; echo keep > "$O/README.md"
 g() { git -C "$O" -c user.name=t -c user.email=t@example.com "$@"; }
