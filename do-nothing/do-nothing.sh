@@ -119,11 +119,18 @@ dn_parse() {
         shift; DN_FROM="$1" ;;
       --from=*)                   DN_FROM="${1#--from=}" ;;
       -h|--help|help)             DN_MODE="help" ;;
+      --export)                   DN_MODE="export" ;;   # for the page builder
       *) _dn_die "unknown option '$1'" ;;
     esac
     shift
   done
   case "$DN_FROM" in ''|*[!0-9]*) _dn_die "--from must be a whole number, got '$DN_FROM'" ;; esac
+}
+
+# Hand a step to the page builder: four fields, each ending in a NUL. Fails in
+# every other mode, so a step can go on to show itself.
+_dn_export() { # kind title text extra
+  [ "$DN_MODE" = "export" ] && printf '%s\0' "$1" "$2" "$3" "$4"
 }
 
 # Returns 0 if the current step should be shown in full, 1 if it should be skipped.
@@ -151,12 +158,14 @@ _dn_pause() { # prompt
 }
 
 explain() { # title text
+  _dn_export "explain" "$1" "$2" "" && return 0
   _dn_begin "explain" "$1" || return 0
   _dn_text "$2"
   _dn_pause "${DN_DIM}[Enter] continue  [q] quit${DN_RST} "
 }
 
 manual() { # title instructions
+  _dn_export "manual" "$1" "$2" "" && return 0
   _dn_begin "manual" "$1" || return 0
   echo "   ${DN_C_MAN}✋ You do this by hand:${DN_RST}"
   _dn_text "$2"
@@ -166,6 +175,10 @@ manual() { # title instructions
 ask() { # var title text [default]
   # Later steps need the answer, so --from still asks the questions it passes.
   local from="$DN_FROM" answer="" default="${4:-}"
+  if _dn_export "ask" "$2" "$3" "${default:-<$1>}"; then
+    printf -v "$1" '%s' "${default:-<$1>}"
+    return 0
+  fi
   DN_FROM=1
   if ! _dn_begin "ask" "$2"; then
     DN_FROM="$from"
@@ -189,7 +202,16 @@ ask() { # var title text [default]
 
 # Quote a value so it is safe inside a command, whatever was typed.
 dn_q() { # value
-  if [ "$DN_MODE" = "step" ]; then printf '%q' "$1"; else printf '%s' "$1"; fi
+  case "$DN_MODE" in
+    step) printf '%q' "$1" ;;
+    export)  # quoted the same way by every version of bash
+      case "$1" in
+        ''|*[!A-Za-z0-9_./:@%+=,-]*)
+          printf "'"; printf '%s' "$1" | sed "s/'/'\\\\''/g"; printf "'" ;;
+        *) printf '%s' "$1" ;;
+      esac ;;
+    *) printf '%s' "$1" ;;
+  esac
 }
 
 # Build a command that prints one of the lesson's files, then runs it.
@@ -200,6 +222,7 @@ show_and_run() { # runner file [arguments]
 }
 
 cmd() { # title why command
+  _dn_export "command" "$1" "$2" "$3" && return 0
   _dn_begin "command" "$1" || return 0
   _dn_text "$2"
   echo
@@ -245,17 +268,18 @@ cmd() { # title why command
 # A ready-made first step: open a web page, because diagrams and photos are
 # easier to follow in a browser than in any terminal.
 guide() { # url [title] [why]
-  local opener="open"
+  local opener="open" title="${2:-Open the guide}"
+  local why="${3:-The guide has the pictures and diagrams. Keep it open beside the terminal and use it alongside these steps.}"
+  _dn_export "guide" "$title" "$why" "$1" && return 0
   command -v open >/dev/null 2>&1 || opener="xdg-open"
-  cmd "${2:-Open the guide}" \
-"${3:-The guide has the pictures and diagrams. Keep it open beside the terminal and use it alongside these steps.}" \
-"$opener '$1'"
+  cmd "$title" "$why" "$opener '$1'"
 }
 
 dn_main() { # "$@" – call after defining DN_TITLE and a dn_steps function
   DN_TITLE="${DN_TITLE:-Do-nothing script}"
   dn_parse "$@"
   [ "$DN_MODE" = "help" ] && { dn_help; exit 0; }
+  [ "$DN_MODE" = "export" ] && { dn_steps; exit 0; }
   dn_count
   [ "$DN_FROM" -ge 1 ] && [ "$DN_FROM" -le "$DN_TOTAL" ] || _dn_die "--from must be between 1 and $DN_TOTAL"
   case "$DN_MODE" in

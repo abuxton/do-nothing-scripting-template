@@ -12,6 +12,10 @@ Usage: ./do-nothing/do-nothing <command>
 
   new KIND FOLDER "Title"               Start a lesson from a starter kit.
   new --from FILE FOLDER "Title"        Start a lesson from a list of commands.
+  new --page ...                        Either of those, with a web page too.
+  page FOLDER                           Give a lesson you already have a web page.
+  pages [--check]                       Build every lesson page, and the index.html
+                                        that links them. --check only looks.
   kits                                  List the kinds of starter kit.
   list                                  List this project's lessons.
   check [--strict]                      Check every lesson. Runs none of their
@@ -94,7 +98,8 @@ steps_from() { # file – turn a command list into cmd steps
 }
 
 cmd_new() {
-  local kind="" steps="" folder title kit file name
+  local kind="" steps="" folder title kit file name page=0
+  if [ "${1:-}" = "--page" ]; then need_python; page=1; shift; fi
   if [ "${1:-}" = "--from" ]; then
     [ $# -eq 4 ] || die "usage: new --from FILE FOLDER \"Title\""
     [ -f "$2" ] || die "no such file: $2"
@@ -119,9 +124,12 @@ cmd_new() {
   for file in "$kit"/*; do
     [ -f "$file" ] || continue
     name="$(basename "$file")"
+    [ "$name" != "page.md" ] || [ "$page" -eq 1 ] || continue
     fill "$file" "$title" "$folder" "$steps" > "$ROOT/$folder/$name"
     if [ -x "$file" ]; then chmod +x "$ROOT/$folder/$name"; fi
   done
+
+  if [ "$page" -eq 1 ]; then cmd_page "$folder"; fi
 
   cat <<EOF
 Made $folder/. Next:
@@ -129,6 +137,37 @@ Made $folder/. Next:
   2. Read it through:   ./$folder/teach.sh --dry-run
   3. Check it:          ./do-nothing/do-nothing check
 EOF
+  if [ "$page" -eq 1 ]; then
+    echo "  4. Finish $folder/page.md, then build its web page again:"
+    echo "                        ./do-nothing/do-nothing pages"
+  else
+    echo "Want a web page for it too?  ./do-nothing/do-nothing page $folder"
+  fi
+}
+
+need_python() { command -v python3 >/dev/null 2>&1 || die "lesson pages need python3"; }
+
+build_pages() { # [--check]
+  lessons | python3 -I -B "$TOOL/pages/build.py" "$ROOT" "$BASH" "$@"
+}
+
+cmd_page() { # folder – add page.md to a lesson, then build
+  local folder="${1:-}"
+  folder="${folder#./}"; folder="${folder%/}"
+  [ $# -eq 1 ] && [ -n "$folder" ] || die "usage: page FOLDER"
+  need_python
+  lessons | grep -xF -- "$folder/teach.sh" >/dev/null || die "no lesson in $folder"
+  if [ ! -e "$ROOT/$folder/page.md" ]; then
+    cp "$TOOL/pages/page.md" "$ROOT/$folder/page.md"
+    echo "Wrote $folder/page.md"
+  fi
+  build_pages
+}
+
+cmd_pages() {
+  case "${1:-}" in ''|--check) ;; *) die "unknown option '$1'" ;; esac
+  need_python
+  build_pages "$@"
 }
 
 lessons() { # every teach.sh in the project, relative to its root
@@ -203,7 +242,10 @@ check_lesson() { # path to teach.sh, relative to ROOT
     [ -f "$file" ] || fail "a step uses $file, which doesn't exist"
   done
 
-  todo="$(cat "$folder"/* 2>/dev/null | grep -c 'TODO:' || true)"
+  # A built page only repeats the TODOs in the files it's made from.
+  todo="$(for file in "$folder"/*; do
+      if [ -f "$file" ] && [ "$file" != "$folder/index.html" ]; then cat "$file"; fi
+    done | grep -c 'TODO:' || true)"
   if [ "$todo" -gt 0 ]; then
     echo "  • $todo TODO lines left to write"
     TODOS=$((TODOS + todo))
@@ -211,7 +253,7 @@ check_lesson() { # path to teach.sh, relative to ROOT
 }
 
 cmd_check() {
-  local strict=0 count=0 lesson
+  local strict=0 count=0 lesson out line
   case "${1:-}" in '') ;; --strict) strict=1 ;; *) die "unknown option '$1'" ;; esac
   cd "$ROOT"
   while IFS= read -r lesson; do
@@ -221,6 +263,12 @@ cmd_check() {
   done <<EOF
 $(lessons)
 EOF
+  if command -v python3 >/dev/null 2>&1 && ! out="$(build_pages --check 2>&1)"; then
+    echo "Lesson pages"
+    while IFS= read -r line; do fail "$line"; done <<EOF
+$out
+EOF
+  fi
   echo
   echo "Lessons: $count  Problems: $FAILS  TODOs: $TODOS"
   [ "$FAILS" -eq 0 ] || exit 1
@@ -235,6 +283,8 @@ cmd_readme() {
   fi
   fill "$TOOL/project-readme.md" "$1" "" > "$ROOT/README.md"
   echo "Wrote README.md"
+  # The index page takes its title from here.
+  if [ -f "$ROOT/index.html" ] && command -v python3 >/dev/null 2>&1; then build_pages || true; fi
 }
 
 cmd_install() {
@@ -280,6 +330,8 @@ command="${1:-help}"
 [ $# -eq 0 ] || shift
 case "$command" in
   new) cmd_new "$@" ;;
+  page) cmd_page "$@" ;;
+  pages) cmd_pages "$@" ;;
   kits) cmd_kits ;;
   list) cmd_list ;;
   check) cmd_check "$@" ;;

@@ -11,7 +11,7 @@ Rules for agents:
 - Ask the person before creating a repository, pushing, or replacing a README they wrote.
 - Give an electronics lesson both diagrams: `diagram.json` for Wokwi and `wiring.yaml` for WireViz. Keep them matching the steps. See "Diagrams" in the authoring guide.
 - Never say a circuit was tested on hardware. Only the person holding it can.
-- Needs `bash` 3.2 or newer and `git`. Development and electronics lessons also need `python3`.
+- Needs `bash` 3.2 or newer and `git`. Development and electronics lessons, and lesson pages, also need `python3`.
 
 ## Deploy to a new repository
 
@@ -21,8 +21,9 @@ A person can press "Use this template" on GitHub, clone the result and run `./st
 2. Replace the template's README: `./do-nothing/do-nothing readme "Project title" --force`
 3. Make the first lesson: `./do-nothing/do-nothing new scripting lessons/01-first "Lesson title"`
 4. Clear out the template's own files: `git rm -rq examples start-here.sh`
-5. Check it: `./do-nothing/do-nothing check`
-6. Review with `git status`, then commit. Tell the person which TODOs are left.
+5. Take the examples off the index page: `./do-nothing/do-nothing pages`
+6. Check it: `./do-nothing/do-nothing check`
+7. Review with `git status`, then commit. Tell the person which TODOs are left.
 
 ## Deploy to an existing repository
 
@@ -39,6 +40,9 @@ To update later, fetch the template again and add `--update` to the install comm
 
 - [do-nothing/do-nothing new KIND FOLDER "Title"](do-nothing/do-nothing): start a lesson from a kit: `scripting`, `development`, `electronics` or `pico-setup`. Writes one new folder and refuses if it exists. Example: `./do-nothing/do-nothing new electronics lessons/02-blink "Blink an LED"`
 - [do-nothing/do-nothing new --from FILE FOLDER "Title"](do-nothing/do-nothing): start a lesson from a text file with one command per line. A `# title` line names the step after it.
+- `./do-nothing/do-nothing new --page ...`: the same as either `new`, with a web page as well. Only when the person wants pages.
+- `./do-nothing/do-nothing page FOLDER`: add a web page to a lesson that exists. Writes `page.md` if it's missing, then builds.
+- `./do-nothing/do-nothing pages`: build every lesson page and the top `index.html` that links them. Run it after changing a lesson that has a `page.md`, or the project's README title. Never edit a built `index.html`. See "Web pages" in the authoring guide.
 - [do-nothing/do-nothing check](do-nothing/do-nothing): check every lesson for missing files, broken scripts and TODOs. Runs none of their commands. Exits 1 on a problem; `--strict` also fails on TODOs.
 - [do-nothing/do-nothing list](do-nothing/do-nothing): list the lessons and how many steps each has. Read-only.
 - [do-nothing/do-nothing kits](do-nothing/do-nothing): list the kinds of starter kit. Read-only.
@@ -46,7 +50,7 @@ To update later, fetch the template again and add `--update` to the install comm
 
 The first electronics lesson in a project needs a Pico that's set up. Make that lesson with `./do-nothing/do-nothing new pico-setup lessons/00-pico-setup "Set up a Pico"` and ask the person to run it.
 
-To write a lesson: make it from a kit, replace every `TODO:` in its folder, draw `wiring.svg` if it has a `wiring.yaml`, run `check --strict`, read its `--dry-run`, add it to the README's table, then ask the person to do it from start to finish.
+To write a lesson: make it from a kit, replace every `TODO:` in its folder, draw `wiring.svg` if it has a `wiring.yaml`, run `pages` if it has a `page.md`, run `check --strict`, read its `--dry-run`, add it to the README's table, then ask the person to do it from start to finish.
 
 ## Reference
 

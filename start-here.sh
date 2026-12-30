@@ -60,13 +60,17 @@ For electronics, choose pico-setup first if your project has no Pico set up yet.
 "This looks for missing files and broken scripts in every lesson, and counts your TODOs. It never runs a lesson's commands. GitHub runs it too, each time you push." \
 "./do-nothing/do-nothing check"
 
+  cmd "Give it a web page (optional)" \
+"A lesson can also be a page to read in a browser, one step at a time, with a short quiz at the end. index.html at the top of the project links all your pages together. You can add a page to any lesson later." \
+"./do-nothing/do-nothing page lessons/01-first"
+
   cmd "Remove the examples (optional)" \
-"Skip this to keep them for reference. They're always in the template's own repository too." \
-"git rm -rq examples"
+"Skip this to keep them for reference. They're always in the template's own repository too. The second command takes them off the index page." \
+"git rm -rq examples && ./do-nothing/do-nothing pages"
 
   cmd "Save it in git" \
 "This also removes start-here.sh, because its job is done. git status shows you exactly what's going in." \
-"git rm -q start-here.sh && git add -A README.md lessons && git status --short && git commit -m 'Start the project from the do-nothing template'"
+"git rm -q start-here.sh && git add -A README.md lessons index.html && git status --short && git commit -m 'Start the project from the do-nothing template'"
 
   explain "What next" \
 "Open lessons/01-first/teach.sh and replace the TODOs, or ask a coding agent to: AGENTS.md points it at the authoring guide. Then run the lesson yourself, start to finish."

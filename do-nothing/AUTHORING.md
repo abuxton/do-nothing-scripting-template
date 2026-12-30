@@ -12,6 +12,7 @@ For people and coding agents. A lesson teaches a procedure by walking the learne
 4. Run `./do-nothing/do-nothing check`, then read it as the learner will: `./lessons/NN-name/teach.sh --dry-run`.
 5. Do the whole lesson yourself, start to finish.
 6. Add it to the table in the project's `README.md`.
+7. Optional: give it a [web page](#web-pages).
 
 ## Steps
 
@@ -96,6 +97,41 @@ python3 -m venv .venv      # skip this if .venv/ is already there
 
 Show it in the lesson's `README.md` with `![Wiring diagram](wiring.svg)`. Redraw it whenever `wiring.yaml` changes.
 
+## Web pages
+
+A lesson can also be a web page, in the style of the lessons that Matt Pocock's [teach skill](https://github.com/mattpocock/skills) makes. It shows one step at a time and ends with a short quiz. `index.html` at the top of the project links all the pages together. This needs Python 3.
+
+```bash
+./do-nothing/do-nothing new --page scripting lessons/02-next "The next lesson"   # a new lesson with a page
+./do-nothing/do-nothing page lessons/01-first                                    # a page for a lesson you have
+./do-nothing/do-nothing pages                                                    # build them all again
+```
+
+**Don't edit an `index.html` by hand.** Change what it's made from, then run `pages`. `check` tells you when a page is out of date.
+
+| On the page | Comes from |
+|---|---|
+| Title, summary, what you need | The top of the lesson's `README.md` |
+| Steps and commands | `teach.sh` |
+| Wiring, and what to do if it goes wrong | Those sections of `README.md` |
+| Your win, the quiz, what to read next | `page.md` |
+| The index's title and summary | The top of the project's `README.md` |
+
+In `page.md`:
+
+- Each `##` heading becomes a step after the lesson's own. Add or remove any you like.
+- "Check yourself" is the quiz. Start each question with `###`, mark one answer `- [x]` and the others `- [ ]`, and explain the right one on a `Why:` line.
+- Ask about what the lesson taught. Make the wrong answers believable, and all the answers about the same length.
+- "Read next" is one source: the best one, usually the official documentation.
+
+**No page for a lesson any more?** Delete its `page.md` and run `pages`.
+
+**Change the look:** put a `theme.css` at the top of the project and run `pages`. Every page loads it last. The colours are the variables at the top of [`pages/style.css`](pages/style.css).
+
+**Put them online:** in the repository's settings on GitHub, under Pages, choose **Deploy from a branch**, then your main branch and `/ (root)`. Add an empty file called `.nojekyll` at the top of the project first, so that GitHub serves the files as they are. The template already has one.
+
+The pages run nothing: there's no simulator. An electronics lesson can link to [Wokwi](#diagrams) in a `guide` step instead.
+
 ## Electronics
 
 - "Unplug the Pico" comes before every wiring step. Plugging back in comes only after a "check before you power up" step.
@@ -114,4 +150,4 @@ Show it in the lesson's `README.md` with `![Wiring diagram](wiring.svg)`. Redraw
 
 ## Your own starter kits
 
-Put a folder in `kits/KIND/` at the top of the project, with at least a `teach.sh`. `{{TITLE}}` and `{{FOLDER}}` are filled in for each new lesson. A kit with the same name as a built-in one replaces it. Don't edit `do-nothing/` itself, because updating the tool replaces that folder.
+Put a folder in `kits/KIND/` at the top of the project, with at least a `teach.sh`. If it has a `page.md`, `new --page` uses that. `{{TITLE}}` and `{{FOLDER}}` are filled in for each new lesson. A kit with the same name as a built-in one replaces it. Don't edit `do-nothing/` itself, because updating the tool replaces that folder.

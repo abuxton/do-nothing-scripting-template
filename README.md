@@ -62,6 +62,18 @@ and add the do-nothing tool to this repository. Then make a lesson about grep.
 
 You can add your own kits. [The authoring guide](do-nothing/AUTHORING.md) covers that and how to write a good lesson, for people and coding agents.
 
+### Optional: lesson pages
+
+Any lesson can also be a web page, with a quiz at the end and an `index.html` that links them all together. The pages are built from the lessons, so there's nothing to write twice.
+
+```bash
+./do-nothing/do-nothing new --page scripting lessons/03-next "The next lesson"   # a new lesson with a page
+./do-nothing/do-nothing page lessons/02-blink                                    # a page for one you have
+./do-nothing/do-nothing pages                                                    # build them again after a change
+```
+
+To see the examples' pages, open `index.html` from your copy in a browser. [Web pages](do-nothing/AUTHORING.md#web-pages) in the authoring guide covers the quiz, changing the look and putting them online.
+
 ## Examples
 
 | Example | What it teaches |
@@ -78,4 +90,4 @@ Read one without running anything: `./examples/01-scripting-traffic-log/teach.sh
 
 ## Where it came from
 
-The lesson engine and the shape of a lesson grew out of [pihut-advent](https://github.com/abuxton/pihut-advent), and the command-list idea out of the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting). Like both of those, this is [public domain](LICENSE).
+The lesson engine and the shape of a lesson grew out of [pihut-advent](https://github.com/abuxton/pihut-advent), and the command-list idea out of the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting). The lesson pages follow the ones in pihut-advent and [dojo](https://github.com/abuxton/dojo), which came from Matt Pocock's [teach skill](https://github.com/mattpocock/skills). Like both of those, this is [public domain](LICENSE).
