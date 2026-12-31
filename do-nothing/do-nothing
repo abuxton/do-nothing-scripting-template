@@ -17,6 +17,8 @@ Usage: ./do-nothing/do-nothing <command>
   pages [--check]                       Build every lesson page, and the index.html
                                         that links them. --check only looks.
   kits                                  List the kinds of starter kit.
+  skill                                 Look for the teach skill, which plans courses,
+                                        and say how to get it. Installs nothing.
   list                                  List this project's lessons.
   check [--strict]                      Check every lesson. Runs none of their
                                         commands. --strict also fails on TODOs.
@@ -287,6 +289,44 @@ cmd_readme() {
   if [ -f "$ROOT/index.html" ] && command -v python3 >/dev/null 2>&1; then build_pages || true; fi
 }
 
+find_teach() { # project folder – print where the teach skill is, or fail
+  local dir
+  for dir in "$1"/.*/skills/teach "$HOME"/.*/skills/teach "$HOME"/.config/*/skills/teach; do
+    [ -f "$dir/SKILL.md" ] && { echo "$dir"; return 0; }
+  done
+  # Or as part of the mattpocock-skills plugin.
+  dir="$(find "$HOME/.claude/plugins" "$HOME/.codex/plugins" "$HOME/.copilot" -name marketplaces -prune -o \
+    -path '*/skills/productivity/teach/SKILL.md' -print 2>/dev/null | head -n 1)" || true
+  [ -n "$dir" ] && dirname "$dir"
+}
+
+get_teach() { # project folder – print the command that installs it there
+  if grep -q '"teach"' "$1/skills-lock.json" 2>/dev/null; then
+    echo "npx skills@latest install"
+  else
+    echo "npx skills@latest add mattpocock/skills --skill=teach"
+  fi
+}
+
+cmd_skill() { # [project folder] – never fails: the skill is a suggestion
+  local root="${1:-$ROOT}" found
+  if found="$(find_teach "$root")"; then
+    cat <<EOF
+The teach skill is installed: $found
+To plan a course, open your coding agent in the project's top folder and type /teach
+EOF
+  else
+    cat <<EOF
+The teach skill isn't installed. It plans a course, one lesson at a time, and
+your coding agent then writes each one as a do-nothing lesson. To get it, run
+one of these in the project's top folder:
+  $(get_teach "$root")
+  claude plugin install mattpocock-skills@claude-plugins-official   (Claude Code only)
+About it: https://www.aihero.dev/skills-teach
+EOF
+  fi
+}
+
 cmd_install() {
   local dest="" update=0 arg
   for arg in "$@"; do
@@ -322,8 +362,10 @@ From $dest:
   ./do-nothing/do-nothing new scripting lessons/01-first "My first lesson"
 
 If you use a coding agent, add this line to that project's AGENTS.md or CLAUDE.md:
-  When writing lessons, follow do-nothing/AUTHORING.md.
+  When writing lessons, or running the teach skill, follow do-nothing/AUTHORING.md.
+
 EOF
+  cmd_skill "$dest"
 }
 
 command="${1:-help}"
@@ -335,6 +377,7 @@ case "$command" in
   kits) cmd_kits ;;
   list) cmd_list ;;
   check) cmd_check "$@" ;;
+  skill) cmd_skill ;;
   readme) cmd_readme "$@" ;;
   install) cmd_install "$@" ;;
   help|-h|--help) usage ;;

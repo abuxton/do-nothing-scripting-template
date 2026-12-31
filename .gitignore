@@ -5,3 +5,7 @@ firmware/
 *.uf2
 tmp/
 .DS_Store
+
+# The teach skill. skills-lock.json says which version: npx skills@latest install
+/.agents/skills/teach/
+/.claude/skills/teach

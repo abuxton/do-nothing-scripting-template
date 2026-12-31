@@ -36,6 +36,16 @@ git clone --depth 1 https://github.com/abuxton/do-nothing-scripting-template /tm
 
 That adds `do-nothing/` and touches nothing else. To update it later, clone again and run the same command with `--update`. It only replaces a copy that's committed to git.
 
+## Plan a course with the teach skill
+
+One lesson teaches one thing. To turn a topic into a course, use Matt Pocock's [teach skill](https://www.aihero.dev/skills-teach) with your coding agent. It asks why you want to learn the topic, finds sources to cite, and picks each next lesson from what you already know. In this template, it writes those lessons as do-nothing scripts with a web page.
+
+1. Get the skill: `npx skills@latest install`. It needs Node.js, and installs the version in [skills-lock.json](skills-lock.json). `./start-here.sh` offers to do this if you don't have the skill. In Claude Code you can use the plugin instead: `claude plugin install mattpocock-skills@claude-plugins-official`
+2. Open your agent in the project's top folder and type `/teach`, then the topic and what you know already.
+3. Do the lesson, tell the agent how it went, then type `/teach next lesson`.
+
+Keep to one topic per project. [Build a course with the teach skill](do-nothing/AUTHORING.md#build-a-course-with-the-teach-skill) covers which file goes where. You can also write lessons without it.
+
 ## Ask a coding agent to do it
 
 [llms.txt](llms.txt) tells an agent how to deploy the template and use it. For example:
@@ -90,4 +100,4 @@ Read one without running anything: `./examples/01-scripting-traffic-log/teach.sh
 
 ## Where it came from
 
-The lesson engine and the shape of a lesson grew out of [pihut-advent](https://github.com/abuxton/pihut-advent), and the command-list idea out of the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting). The lesson pages follow the ones in pihut-advent and [dojo](https://github.com/abuxton/dojo), which came from Matt Pocock's [teach skill](https://github.com/mattpocock/skills). Like both of those, this is [public domain](LICENSE).
+The lesson engine and the shape of a lesson grew out of [pihut-advent](https://github.com/abuxton/pihut-advent), and the command-list idea out of the [do-nothing-scripting skill](https://github.com/abuxton/Skills/tree/main/skills/do-nothing-scripting). The lesson pages follow the ones in pihut-advent and [dojo](https://github.com/abuxton/dojo), which came from Matt Pocock's [teach skill](https://www.aihero.dev/skills-teach). Like both of those, this is [public domain](LICENSE).

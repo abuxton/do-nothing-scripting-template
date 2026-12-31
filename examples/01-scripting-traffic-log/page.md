@@ -9,23 +9,23 @@ You can turn a log file into a summary, and save the commands as a script you ca
 
 ### Why does `sort` come before `uniq -c`?
 
-- [ ] uniq can only read numbers
-- [x] uniq only counts repeats that are next to each other
-- [ ] sort removes the times from each line
+- [ ] uniq can only count whole numbers
+- [x] uniq only counts repeats sitting together
+- [ ] sort removes times from each line
 
 Why: sorting puts the same colours together, so each one gets a single count.
 
 ### A command ends with exit code 1. What does that tell you?
 
-- [ ] It printed one line
+- [ ] It printed exactly one line
 - [ ] It worked the first time
-- [x] Something didn't work
+- [x] Something in it went wrong
 
 Why: 0 means it worked, and anything else means it didn't.
 
 ## Read next
 
-[Pipelines in the Bash manual](https://www.gnu.org/software/bash/manual/html_node/Pipelines.html). The first few paragraphs cover what the | does.
+[Pipes and Filters](https://swcarpentry.github.io/shell-novice/04-pipefilter.html), from Software Carpentry. Start at "Passing output to another command".
 
 ## Stuck, or curious?
 

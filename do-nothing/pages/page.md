@@ -7,6 +7,8 @@ TODO: the one thing the learner can now do.
 
 ## Check yourself
 
+<!-- Give every answer in a question the same number of words, and move the right one around. -->
+
 ### TODO: a question about the main idea?
 
 - [ ] TODO: a wrong answer that sounds right
@@ -17,7 +19,7 @@ Why: TODO: why the right answer is right.
 
 ## Read next
 
-TODO: the one best source on this topic, as a link, and which part to read.
+TODO: the one best source on this topic, as a link you've opened, and which part to read.
 
 ## Stuck, or curious?
 

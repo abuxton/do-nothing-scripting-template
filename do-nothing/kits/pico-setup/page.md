@@ -9,16 +9,16 @@ Your computer can send a Python program to the Pico, and the Pico runs it. Every
 
 ### What does BOOTSEL mode do?
 
-- [ ] It runs your program faster
-- [x] It makes the Pico appear as a USB drive
-- [ ] It deletes the Python files on your computer
+- [ ] The Pico runs programs faster
+- [x] The Pico becomes a drive
+- [ ] The Pico deletes your files
 
 Why: that drive is how you copy MicroPython onto the Pico.
 
 ### You run a file with `mpremote run`. Is it saved on the Pico?
 
-- [ ] Yes, it starts again next time
-- [x] No, it only runs from memory
+- [x] No, it runs from memory
+- [ ] Yes, it starts again later
 
 Why: run sends the file to the Pico's memory and doesn't store it.
 

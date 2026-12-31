@@ -11,6 +11,7 @@ DN_DESC="A short tour of how these lessons work. You will:
 - check it
 - clear out what you don't need"
 DN_DONE="✔ Your project is ready."
+TEACH="$(./do-nothing/do-nothing skill)"   # only looks
 KINDS="$(./do-nothing/do-nothing kits | sed 's/^/- /')"
 
 dn_steps() {
@@ -68,12 +69,30 @@ For electronics, choose pico-setup first if your project has no Pico set up yet.
 "Skip this to keep them for reference. They're always in the template's own repository too. The second command takes them off the index page." \
 "git rm -rq examples && ./do-nothing/do-nothing pages"
 
+  case "$TEACH" in
+    *"isn't installed"*)
+      cmd "Get the teach skill (optional)" \
+"I looked for Matt Pocock's teach skill and didn't find it. With it, your coding agent can plan a whole course on a topic, and write each part as a lesson like these:
+- This installs the version named in skills-lock.json, inside this project.
+- It needs Node.js.
+- Git ignores the installed files, so each person who clones runs this.
+In Claude Code you can skip this and get all of Matt's skills as a plugin:
+claude plugin install mattpocock-skills@claude-plugins-official" \
+"npx skills@latest install" ;;
+    *)
+      explain "You have the teach skill" "$TEACH" ;;
+  esac
+
   cmd "Save it in git" \
 "This also removes start-here.sh, because its job is done. git status shows you exactly what's going in." \
 "git rm -q start-here.sh && git add -A README.md lessons index.html && git status --short && git commit -m 'Start the project from the do-nothing template'"
 
   explain "What next" \
-"Open lessons/01-first/teach.sh and replace the TODOs, or ask a coding agent to: AGENTS.md points it at the authoring guide. Then run the lesson yourself, start to finish."
+"Open lessons/01-first/teach.sh and replace the TODOs, or ask a coding agent to: AGENTS.md points it at the authoring guide. Then run the lesson yourself, start to finish.
+To grow it into a course, use Matt Pocock's teach skill:
+1. Open your coding agent in this folder.
+2. Type /teach, then your topic and what you know already.
+Your README and do-nothing/AUTHORING.md say more."
 }
 
 dn_main "$@"

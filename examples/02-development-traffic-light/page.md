@@ -10,15 +10,15 @@ You can write a rule as a function, and let a test tell you when a change breaks
 ### You break the code on purpose and the tests still pass. What should you check first?
 
 - [x] That you saved the file
-- [ ] That Python is up to date
+- [ ] That Python is fully updated
 - [ ] That the light is green
 
 Why: the tests read the file on disk, not what's in your editor.
 
 ### What is a unit test for?
 
-- [ ] Making the program run faster
-- [x] Checking that a small piece of code gives the right answer
+- [ ] Making a program run faster
+- [x] Checking code gives right answers
 - [ ] Finding spelling mistakes in comments
 
 Why: when a small piece goes wrong, its test points straight at it.

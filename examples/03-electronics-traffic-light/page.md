@@ -9,9 +9,9 @@ You can wire several outputs to a Pico, test them, and drive them all from one l
 
 ### What does the resistor do for the LED?
 
+- [x] It limits the LED's current
 - [ ] It makes the LED brighter
-- [x] It limits the current
-- [ ] It lets the LED work either way round
+- [ ] It turns the LED around
 
 Why: without a limit, the LED can take enough current to damage itself and the pin.
 
@@ -19,7 +19,7 @@ Why: without a limit, the LED can take enough current to damage itself and the p
 
 - [ ] The short leg
 - [x] The long leg
-- [ ] Either leg
+- [ ] Either leg works
 
 Why: an LED only works one way, with its long leg towards the GPIO pin and its short leg towards GND.
 
