@@ -156,10 +156,29 @@ works "taking every page away" "$TOOL_CMD" pages
 if [ -e index.html ] || [ -e lessons/02-two/index.html ]; then flunk "removes the built ones"; else pass "removes the built ones"; fi
 works "and leaves the rest" -c 'grep -qx mine lessons/03-three/index.html'
 
+# Looking for the teach skill
+REAL_HOME="$HOME"; export HOME="$WORK/home"; mkdir "$HOME"
+works "skill, when it's missing" "$TOOL_CMD" skill
+says "says how to get it" "npx skills@latest add mattpocock/skills --skill=teach"
+echo '{ "skills": { "teach": {} } }' > skills-lock.json
+works "skill, with a lock file" "$TOOL_CMD" skill
+says "uses the locked version" "npx skills@latest install"
+mkdir -p .claude/skills/teach && touch .claude/skills/teach/SKILL.md
+works "skill, in the project" "$TOOL_CMD" skill
+says "finds it" "is installed: $P/.claude/skills/teach"
+rm -r .claude
+mkdir -p "$HOME/.claude/plugins/cache/x/mattpocock-skills/1/skills/productivity/teach"
+touch "$HOME/.claude/plugins/cache/x/mattpocock-skills/1/skills/productivity/teach/SKILL.md"
+works "skill, as a plugin" "$TOOL_CMD" skill
+says "finds that too" "The teach skill is installed"
+rm -r "$HOME/.claude"
+
 # Installing in another project
 O="$WORK/other"; mkdir "$O"; git -C "$O" init -q; echo keep > "$O/README.md"
 g() { git -C "$O" -c user.name=t -c user.email=t@example.com "$@"; }
 works "install" "$TOOL_CMD" install "$O"
+says "it suggests the teach skill" "The teach skill isn't installed"
+export HOME="$REAL_HOME"
 if [ "$(git -C "$O" ls-files -o --exclude-standard | grep -v '^do-nothing/')" = "README.md" ]; then pass "it adds only do-nothing/"; else flunk "it adds only do-nothing/"; fi
 works "the installed copy works" "$O/do-nothing/do-nothing" new pico-setup lessons/00-pico-setup "Set up"
 works "and checks" "$O/do-nothing/do-nothing" check --strict

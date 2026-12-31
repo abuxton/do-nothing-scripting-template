@@ -20,6 +20,10 @@ Each lesson's folder has a `README.md`, the lesson's code and a `teach.sh`. The 
 ./lessons/01-first/teach.sh --from 5     # resume at step 5
 ```
 
+## Learning with an agent
+
+These lessons can grow into a course with Matt Pocock's [teach skill](https://www.aihero.dev/skills-teach). Run `./do-nothing/do-nothing skill` to see whether you have it. Then open your coding agent in this folder and type `/teach`, then the topic and what you know already. [The authoring guide](do-nothing/AUTHORING.md#build-a-course-with-the-teach-skill) covers what it adds here.
+
 ## Adding a lesson
 
 ```bash

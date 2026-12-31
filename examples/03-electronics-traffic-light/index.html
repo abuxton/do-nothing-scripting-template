@@ -159,17 +159,17 @@ while True:
 <h2>Check yourself</h2>
 
 <form class="quiz">
-<fieldset data-answer="1" data-why="without a limit, the LED can take enough current to damage itself and the pin.">
+<fieldset data-answer="0" data-why="without a limit, the LED can take enough current to damage itself and the pin.">
 <legend>1. What does the resistor do for the LED?</legend>
-<label><input type="radio" name="q1" value="0"> It makes the LED brighter</label>
-<label><input type="radio" name="q1" value="1"> It limits the current</label>
-<label><input type="radio" name="q1" value="2"> It lets the LED work either way round</label>
+<label><input type="radio" name="q1" value="0"> It limits the LED's current</label>
+<label><input type="radio" name="q1" value="1"> It makes the LED brighter</label>
+<label><input type="radio" name="q1" value="2"> It turns the LED around</label>
 </fieldset>
 <fieldset data-answer="1" data-why="an LED only works one way, with its long leg towards the GPIO pin and its short leg towards GND.">
 <legend>2. Which leg of the LED faces the GPIO pin here?</legend>
 <label><input type="radio" name="q2" value="0"> The short leg</label>
 <label><input type="radio" name="q2" value="1"> The long leg</label>
-<label><input type="radio" name="q2" value="2"> Either leg</label>
+<label><input type="radio" name="q2" value="2"> Either leg works</label>
 </fieldset>
 </form>
 </section>
